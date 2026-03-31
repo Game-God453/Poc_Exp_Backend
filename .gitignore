@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+**/.venv/
+**/venv/
+
+# Build / packaging artifacts
+build/
+dist/
+*.egg-info/
+
+# Test / type-check cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Runtime logs and temporary artifacts
+*.log
+logs/
+
+# Unified platform runtime output
+unified_platform/storage/
+
+# Local tool state
+.codex
+.env
