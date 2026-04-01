@@ -33,6 +33,15 @@
 - `module_spec`
 - `api_doc_markdown`
 
+### `GET /api/v1/registry/validate`（推荐）
+
+用途：获取模块是否满足平台规范，前端可据此隐藏不可运行模块。
+
+返回结构：
+
+- `results.<module>.valid`: `true/false`
+- `results.<module>.issues`: 违规详情列表
+
 ## 4. 创建检测任务（生成用户命令）
 
 ### `POST /api/v1/bundles/create`
@@ -55,6 +64,25 @@
 - `bundle_id`
 - `frontend_ws_url`
 - `estimated_runtime`
+
+返回示例（截断）：
+
+```json
+{
+  "command": "curl -fsSL '.../launcher.sh?...' | bash",
+  "commands": [
+    {
+      "platform": "linux",
+      "modules": ["vmscape_project", "mastik_flush_reload"],
+      "bundle_id": "7cde1d4919bc4d53",
+      "session_id": "eaf5b0d58ec54e68a001f777db1bac1d",
+      "command": "curl -fsSL '.../launcher.sh?...' | bash",
+      "frontend_ws_url": "ws://127.0.0.1:8090/ws/frontend/eaf5b0d58ec54e68a001f777db1bac1d",
+      "estimated_runtime_seconds": {"min": 120, "max": 600}
+    }
+  ]
+}
+```
 
 `commands` 每项包含：
 
@@ -295,7 +323,7 @@ agent 级别错误：
 说明：
 
 - `payload` 是模块 `WS /attack` 原样事件（JSON）。
-- 对于报告阶段，约定会先收到 `payload.type = "report_file"`（markdown 报告内容），再收到 `payload.type = "attack_complete"`（完成信号）。
+- 对于报告阶段，顺序固定：先 `report_file(markdown)`，后 `attack_complete`。
 - 如果模块发来的是非 JSON 文本，平台会包装成：
 
 ```json
@@ -305,6 +333,43 @@ agent 级别错误：
   "payload": {
     "type": "raw",
     "data": "original text"
+  }
+}
+```
+
+`payload` 建议按下面字段渲染（与 `frontend_mock` 一致）：
+
+- 通用字段（建议做容错）：
+- `payload.type` 事件类型
+- `payload.phase_index` 或 `payload.phase_id+1` 阶段序号
+- `payload.phase_name` 或 `payload.phase` 阶段名
+- `payload.display` 展示文案
+- `payload.render` 渲染建议：`plain_text` / `progress_bar` / `markdown`
+- `payload.timestamp` 时间
+
+- 常见事件类型：
+- `phase_start`
+- `phase_progress`（读取 `payload.progress.percent` 作为进度条）
+- `phase_complete`
+- `log` / `process_output` / `dependency_output`（文本日志）
+- `report_file`（读取 `payload.report_file.content` markdown）
+- `attack_complete`（读取 `payload.success` 和 `payload.report`）
+- `error`
+
+事件示例（进度）：
+
+```json
+{
+  "type": "module_event",
+  "module": "vmscape_project",
+  "payload": {
+    "type": "phase_progress",
+    "phase_index": 1,
+    "phase_name": "environment_build",
+    "progress": {"percent": 65},
+    "display": "等待 Guest 启动... 32s",
+    "render": "progress_bar",
+    "timestamp": "2026-04-01T06:58:02Z"
   }
 }
 ```
@@ -398,3 +463,4 @@ agent 级别错误：
 3. 连接 `WS /ws/frontend/{session_id}`
 4. 发 `start` 命令
 5. 监听 `module_event`/`module_result`/`agent_status` 渲染页面
+6. `agent_heartbeat` 不建议直接刷日志，建议做保活状态灯
