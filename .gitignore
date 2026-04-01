@@ -33,6 +33,8 @@ Thumbs.db
 # Runtime logs and temporary artifacts
 *.log
 logs/
+*.deb
+*.ddeb
 
 # Unified platform runtime output
 unified_platform/storage/
@@ -40,3 +42,8 @@ unified_platform/storage/
 # Local tool state
 .codex
 .env
+frontend_mock/
+
+# Prebuilt binaries / heavyweight artifacts
+unified_platform/program/**/pocs/**/poc_x86
+unified_platform/program/**/vmscape_sp26.pdf

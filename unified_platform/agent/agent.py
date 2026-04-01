@@ -388,15 +388,26 @@ class Agent:
         self.stdout_tasks[module] = asyncio.create_task(self._read_module_stdout(module, proc))
 
         ready = await self._wait_http_ready(module)
+        proc_exited = proc.returncode is not None
+        startup_ok = bool(ready and not proc_exited)
         await self._emit(
             {
                 "type": "module_status",
                 "module": module,
-                "status": "backend_ready" if ready else "backend_not_ready",
+                "status": "backend_ready" if startup_ok else "backend_not_ready",
                 "pid": proc.pid,
+                "exit_code": proc.returncode,
                 "log_file": str(log_file),
             }
         )
+
+        if not startup_ok:
+            if proc_exited:
+                raise RuntimeError(
+                    f"Backend process exited during startup (pid={proc.pid}, exit_code={proc.returncode}). "
+                    "This usually means port conflict or startup failure."
+                )
+            raise RuntimeError("Backend not reachable after startup timeout")
 
         event_cfg = cfg.get("event_stream", {})
         if event_cfg.get("type") == "websocket_json":

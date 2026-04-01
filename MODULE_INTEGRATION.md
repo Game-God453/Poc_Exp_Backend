@@ -42,6 +42,20 @@
 - `event_stream.path`: 必须是 `/attack`
 - `event_stream.protocol`: 必须是 `websocket`
 
+可选字段（需要提权时）：
+
+```json
+"sudo": {
+  "required": true,
+  "env_var": "VMSCAPE_SUDO_PWD",
+  "prompt": "This module needs sudo privileges."
+}
+```
+
+说明：
+- `sudo.required=true` 时，平台生成的一键启动命令会在用户端提示输入一次密码。
+- 密码会写入 `sudo.env_var` 指定的环境变量，供模块后端读取使用。
+
 ## 3. 模块控制接口（你必须实现）
 
 你的服务必须提供以下 HTTP 接口：

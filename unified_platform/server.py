@@ -157,6 +157,18 @@ def _module_eta_range(module_cfg: Dict[str, Any]) -> Dict[str, int]:
     return {"min": 0, "max": 0}
 
 
+def _module_sudo_requirements(module_name: str, module_cfg: Dict[str, Any]) -> Optional[Dict[str, str]]:
+    spec = _module_spec(module_cfg) or {}
+    sudo = spec.get("sudo", {})
+    if not isinstance(sudo, dict):
+        return None
+    if not bool(sudo.get("required", False)):
+        return None
+    env_var = str(sudo.get("env_var", "")).strip() or "PLATFORM_SUDO_PASSWORD"
+    prompt = str(sudo.get("prompt", "")).strip() or f"{module_name} requires sudo privileges"
+    return {"module": module_name, "env_var": env_var, "prompt": prompt}
+
+
 @app.get("/api/v1/modules/docs")
 def module_docs() -> Dict[str, Any]:
     registry = load_registry()
@@ -287,8 +299,12 @@ def _create_single_bundle(registry: Dict[str, Any], modules: List[str], auto_sta
     agent_root = payload_root / "agent"
     runtime_root.mkdir(parents=True, exist_ok=True)
     agent_root.mkdir(parents=True, exist_ok=True)
+    sudo_requirements: List[Dict[str, str]] = []
 
     for module_name in modules:
+        sudo_req = _module_sudo_requirements(module_name, registry[module_name])
+        if sudo_req:
+            sudo_requirements.append(sudo_req)
         source_dir = registry[module_name]["source_dir"]
         src = PROGRAMS_DIR / source_dir
         if not src.exists():
@@ -325,6 +341,7 @@ def _create_single_bundle(registry: Dict[str, Any], modules: List[str], auto_sta
         "agent_ws": None,
         "frontend_ws": set(),
         "module_event_state": _new_module_event_state(modules),
+        "sudo_requirements": sudo_requirements,
     }
     with (bundle_root / "meta.json").open("w", encoding="utf-8") as f:
         json.dump(
@@ -336,6 +353,7 @@ def _create_single_bundle(registry: Dict[str, Any], modules: List[str], auto_sta
                 "created_at": utc_now_iso(),
                 "expires_at": expires_at_dt.isoformat().replace("+00:00", "Z"),
                 "modules": modules,
+                "sudo_requirements": sudo_requirements,
             },
             f,
             ensure_ascii=False,
@@ -453,6 +471,33 @@ def launcher_script(bundle_id: str, session_id: str = Query(...), token: str = Q
     state = SESSION_STATE[session_id]
     if state["bundle_id"] != bundle_id or state["token"] != token:
         raise HTTPException(status_code=403, detail="Invalid session or token")
+    sudo_requirements: List[Dict[str, str]] = state.get("sudo_requirements", [])
+    sudo_env_vars = sorted({str(x.get("env_var", "")).strip() for x in sudo_requirements if str(x.get("env_var", "")).strip()})
+    sudo_modules = ", ".join(sorted({str(x.get("module", "")).strip() for x in sudo_requirements if str(x.get("module", "")).strip()}))
+    sudo_prompts = "\n".join(f"- {x.get('module')}: {x.get('prompt')}" for x in sudo_requirements)
+    sudo_env_export_lines = "\n".join([f"export {env_var}=\"$PLATFORM_SUDO_PASSWORD\"" for env_var in sudo_env_vars])
+    sudo_prompt_block = ""
+    if sudo_requirements:
+        sudo_prompt_block = f"""
+echo "[launcher] This bundle needs sudo for module(s): {sudo_modules}"
+echo "[launcher] Reason(s):"
+cat <<'__PLATFORM_SUDO_PROMPTS__'
+{sudo_prompts}
+__PLATFORM_SUDO_PROMPTS__
+if [ ! -r /dev/tty ]; then
+  echo "[launcher] No interactive TTY available for sudo password input"
+  exit 1
+fi
+read -r -s -p "[launcher] Enter sudo password once (hidden): " PLATFORM_SUDO_PASSWORD < /dev/tty
+echo
+{sudo_env_export_lines}
+if command -v sudo >/dev/null 2>&1; then
+  printf '%s\\n' "$PLATFORM_SUDO_PASSWORD" | sudo -S -v >/dev/null 2>&1 || {{
+    echo "[launcher] sudo authentication failed"
+    exit 1
+  }}
+fi
+"""
 
     script = f"""#!/usr/bin/env bash
 set -euo pipefail
@@ -480,6 +525,8 @@ source .venv/bin/activate
 pip install --quiet --upgrade pip
 pip install --quiet -r requirements.txt
 
+{sudo_prompt_block}
+
 echo "[launcher] Starting reverse-connect agent ..."
 python3 agent/agent.py \\
   --manifest manifest.json \\
@@ -497,6 +544,24 @@ def launcher_script_ps1(bundle_id: str, session_id: str = Query(...), token: str
     state = SESSION_STATE[session_id]
     if state["bundle_id"] != bundle_id or state["token"] != token:
         raise HTTPException(status_code=403, detail="Invalid session or token")
+    sudo_requirements: List[Dict[str, str]] = state.get("sudo_requirements", [])
+    sudo_env_vars = sorted({str(x.get("env_var", "")).strip() for x in sudo_requirements if str(x.get("env_var", "")).strip()})
+    sudo_modules = ", ".join(sorted({str(x.get("module", "")).strip() for x in sudo_requirements if str(x.get("module", "")).strip()}))
+    sudo_prompts = "\n".join(f"- {x.get('module')}: {x.get('prompt')}" for x in sudo_requirements)
+    sudo_ps_env = "\n".join([f"$env:{env_var} = $plainPwd" for env_var in sudo_env_vars])
+    sudo_ps_block = ""
+    if sudo_requirements:
+        sudo_ps_block = f"""
+Write-Host '[launcher] This bundle needs elevated privilege for module(s): {sudo_modules}'
+Write-Host '[launcher] Reason(s):'
+@'
+{sudo_prompts}
+'@ | Write-Host
+$secPwd = Read-Host '[launcher] Enter sudo password once (hidden)' -AsSecureString
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secPwd)
+$plainPwd = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+{sudo_ps_env}
+"""
 
     script = f"""$ErrorActionPreference = 'Stop'
 $BASE_URL = '{PUBLIC_BASE_URL}'
@@ -521,6 +586,8 @@ python -m venv .venv
 . .\\.venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+
+{sudo_ps_block}
 
 Write-Host '[launcher] Starting reverse-connect agent ...'
 python .\\agent\\agent.py --manifest manifest.json --platform-base $BASE_URL --session-id $SESSION_ID --token $TOKEN
