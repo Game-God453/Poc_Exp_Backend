@@ -1,0 +1,15 @@
+{
+  "module": "RetBleed_project",
+  "platforms": ["linux"],
+  "estimated_runtime_seconds": {"min": 300, "max": 3600},
+  "phase_count": 4,
+  "sudo": {
+    "required": true,
+    "env_var": "RETBLEED_SUDO_PWD",
+    "prompt": "RetBleed module requires sudo privileges."
+  },
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}

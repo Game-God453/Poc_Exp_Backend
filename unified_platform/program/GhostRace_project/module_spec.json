@@ -1,0 +1,15 @@
+{
+  "module": "GhostRace_project",
+  "platforms": ["linux"],
+  "estimated_runtime_seconds": {"min": 120, "max": 1800},
+  "phase_count": 7,
+  "sudo": {
+    "required": true,
+    "env_var": "GHOSTRACE_SUDO_PWD",
+    "prompt": "GhostRace module requires sudo privileges."
+  },
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}

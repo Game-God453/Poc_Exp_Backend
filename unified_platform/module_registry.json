@@ -20,6 +20,36 @@
       "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
     }
   },
+  "retbleed_project": {
+    "source_dir": "RetBleed_project",
+    "runtime_subdir": "RetBleed_project",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3034"],
+    "workdir": "RetBleed_project/api_server",
+    "env": {"PORT": "3034"},
+    "local_api_base": "http://127.0.0.1:3034",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:3034/attack"},
+    "control": {
+      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
+  "its_project": {
+    "source_dir": "ITS_project",
+    "runtime_subdir": "ITS_project",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3032"],
+    "workdir": "ITS_project/api_server",
+    "env": {"PORT": "3032"},
+    "local_api_base": "http://127.0.0.1:3032",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:3032/attack"},
+    "control": {
+      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
   "transientfail_spectre_v1": {
     "source_dir": "transientfail",
     "runtime_subdir": "transientfail",
@@ -141,6 +171,37 @@
         "payload_mode": "json",
         "default_payload": {"config": {"profile": "prime_probe", "attack_types": ["prime_probe"], "build_timeout_sec": 300}}
       },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  }
+,
+  "bpi_project": {
+    "source_dir": "BPI_project",
+    "runtime_subdir": "BPI_project",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4038"],
+    "workdir": "BPI_project/api_server",
+    "env": {"PORT": "4038"},
+    "local_api_base": "http://127.0.0.1:4038",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4038/attack"},
+    "control": {
+      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
+  "ghostrace_project": {
+    "source_dir": "GhostRace_project",
+    "runtime_subdir": "GhostRace_project",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4033"],
+    "workdir": "GhostRace_project/api_server",
+    "env": {"PORT": "4033"},
+    "local_api_base": "http://127.0.0.1:4033",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4033/attack"},
+    "control": {
+      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
       "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
       "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
       "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}

@@ -1,0 +1,1 @@
+cmd_/home/gr/RetBleed_project/poc/retbleed_intel/pocs/kmod_retbleed_poc/Module.symvers := sed 's/\.ko$$/\.o/' /home/gr/RetBleed_project/poc/retbleed_intel/pocs/kmod_retbleed_poc/modules.order | scripts/mod/modpost -m -a  -o /home/gr/RetBleed_project/poc/retbleed_intel/pocs/kmod_retbleed_poc/Module.symvers -e -i Module.symvers   -T -
