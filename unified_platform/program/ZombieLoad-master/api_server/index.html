@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZombieLoad PoC 演示工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f5f5f5;
+            font-weight: bold;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.idle {
+            background: #999;
+            animation: none;
+        }
+
+        .status-dot.active {
+            background: #4CAF50;
+        }
+
+        .status-dot.error {
+            background: #f44336;
+            animation: pulse-error 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes pulse-error {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .histogram-container {
+            background: #f9f9f9;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .histogram-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .histogram-label {
+            width: 60px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .histogram-count {
+            width: 80px;
+            text-align: right;
+            padding-right: 10px;
+            color: #666;
+        }
+
+        .histogram-bar {
+            flex: 1;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 20px;
+            border-radius: 3px;
+            min-width: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .histogram-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .log-container {
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+        }
+
+        .log-error {
+            color: #ff6b6b;
+        }
+
+        .log-warning {
+            color: #ffa500;
+        }
+
+        .log-info {
+            color: #87ceeb;
+        }
+
+        .log-success {
+            color: #90ee90;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .metadata-item {
+            font-size: 13px;
+        }
+
+        .metadata-label {
+            color: #999;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metadata-value {
+            color: #333;
+            font-weight: 500;
+            margin-top: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .connection-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .connection-badge.connected {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .connection-badge.disconnected {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .attack-phase {
+            position: relative;
+            padding: 10px;
+            background: #f0f7ff;
+            border-left: 4px solid #2196F3;
+            border-radius: 3px;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .attack-phase.complete {
+            background: #e8f5e9;
+            border-left-color: #4CAF50;
+        }
+
+        .attack-phase.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            margin-top: 30px;
+            opacity: 0.7;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 ZombieLoad PoC 演示工具</h1>
+            <p>CVE-2018-12130 微架构数据采样攻击演示</p>
+        </div>
+
+        <div class="main">
+            <!-- 左侧控制面板 -->
+            <div class="card">
+                <div class="chart-title">
+                    控制面板
+                    <span class="connection-badge" id="connectionStatus">
+                        <span class="status-dot idle"></span>
+                        连接中...
+                    </span>
+                </div>
+
+                <div class="control-panel">
+                    <!-- 连接状态 -->
+                    <div class="status-indicator">
+                        <span class="status-dot idle" id="statusDot"></span>
+                        <span id="statusText">就绪</span>
+                    </div>
+
+                    <!-- 攻击变体选择 -->
+                    <div class="control-group">
+                        <label for="variantSelect">📌 攻击变体</label>
+                        <select id="variantSelect">
+                            <option value="variant3_windows" selected>Variant 3 - Windows (推荐)</option>
+                            <option value="variant1_linux">Variant 1 - Linux (需要root)</option>
+                            <option value="variant2_linux">Variant 2 - Linux (TSX)</option>
+                            <option value="variant4_linux">Variant 4 - Linux (模块化)</option>
+                        </select>
+                    </div>
+
+                    <!-- CPU核心选择 -->
+                    <div class="control-group">
+                        <label for="cpuSelect">💻 CPU核心亲和性</label>
+                        <input type="number" id="cpuSelect" value="0" min="0" max="63">
+                    </div>
+
+                    <!-- 控制按钮 -->
+                    <div class="button-group">
+                        <button class="btn-primary" id="startBtn" onclick="startAttack()">▶︎ 开始攻击</button>
+                        <button class="btn-danger" id="stopBtn" onclick="stopAttack()" disabled>⏹ 停止攻击</button>
+                    </div>
+
+                    <!-- 系统元数据 -->
+                    <div class="metadata">
+                        <div class="metadata-item">
+                            <div class="metadata-label">操作系统</div>
+                            <div class="metadata-value" id="osInfo">-</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">CPU架构</div>
+                            <div class="metadata-value" id="archInfo">-</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">主机名</div>
+                            <div class="metadata-value" id="hostInfo">-</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">内核版本</div>
+                            <div class="metadata-value" id="kernelInfo">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧直方图 -->
+            <div class="card">
+                <div class="chart-title">
+                    📊 实时直方图
+                    <span class="title-badge" id="histBadge">等待数据</span>
+                </div>
+
+                <div class="histogram-container" id="histogram">
+                    <div style="text-align: center; color: #999; padding: 20px;">
+                        <p>启动攻击后将显示字符泄露统计</p>
+                        <p style="font-size: 11px; margin-top: 10px;">字符出现频率越高，说明泄露效果越好</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日志面板 -->
+        <div class="card">
+            <div class="chart-title">
+                📝 实时日志
+                <button class="btn-secondary" onclick="clearLogs()" style="padding: 4px 12px; font-size: 12px;">清空</button>
+            </div>
+            <div class="log-container" id="logContainer">
+                <div class="log-line log-info">等待连接服务器...</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>ZombieLoad PoC 演示工具 | 基于 FastAPI + WebSocket</p>
+            <p>CVE-2018-12130 | Intel 微架构数据采样漏洞</p>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const variantSelect = document.getElementById('variantSelect');
+        const cpuSelect = document.getElementById('cpuSelect');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const histogram = document.getElementById('histogram');
+        const logContainer = document.getElementById('logContainer');
+        const histBadge = document.getElementById('histBadge');
+
+        // 元数据显示
+        const osInfo = document.getElementById('osInfo');
+        const archInfo = document.getElementById('archInfo');
+        const hostInfo = document.getElementById('hostInfo');
+        const kernelInfo = document.getElementById('kernelInfo');
+
+        let ws = null;
+        let isAttacking = false;
+        let currentHistogram = {};
+
+        // 初始化
+        function init() {
+            fetchMetadata();
+            connectWebSocket();
+        }
+
+        // 连接WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/attack`;
+            
+            console.log('Connecting to', wsUrl);
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                updateConnectionStatus(true);
+                addLog('✓ 已连接服务器', 'success');
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleMessage(message);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+                addLog('✗ WebSocket 连接错误', 'error');
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus(false);
+                addLog('✗ WebSocket 已断开连接', 'warning');
+                // 5秒后重新连接
+                setTimeout(connectWebSocket, 5000);
+            };
+        }
+
+        // 更新连接状态
+        function updateConnectionStatus(connected) {
+            const badge = connectionStatus.querySelector('.connection-badge');
+            if (connected) {
+                connectionStatus.innerHTML = '✓ 已连接<span class="connection-badge connected">连接</span>';
+                statusDot.classList.remove('idle');
+                statusDot.classList.add('active');
+            } else {
+                connectionStatus.innerHTML = '✗ 未连接<span class="connection-badge disconnected">断开</span>';
+                statusDot.classList.remove('active');
+                statusDot.classList.add('idle');
+            }
+        }
+
+        // 处理服务器消息
+        function handleMessage(message) {
+            const type = message.type;
+            const timestamp = new Date(message.timestamp).toLocaleTimeString();
+
+            switch (type) {
+                case 'phase_start':
+                    const phase = message.phase || 'unknown';
+                    addLog(`[阶段 ${message.phase_id}] ${phase}: ${message.message || ''}`, 'info');
+                    break;
+
+                case 'histogram_update':
+                    updateHistogram(message);
+                    break;
+
+                case 'log':
+                    addLog(message.message, 'info');
+                    break;
+
+                case 'error':
+                    addLog(`✗ ${message.message}`, 'error');
+                    break;
+
+                case 'attack_complete':
+                    isAttacking = false;
+                    updateUIState();
+                    if (message.success) {
+                        addLog('✓ 攻击成功完成', 'success');
+                        statusText.textContent = '完成';
+                    } else {
+                        addLog(`✗ 攻击失败 (返回码: ${message.return_code})`, 'error');
+                        statusText.textContent = '失败';
+                    }
+                    break;
+
+                case 'info':
+                    addLog(message.message, 'info');
+                    break;
+
+                default:
+                    console.log('Unknown message type:', message);
+            }
+        }
+
+        // 更新直方图
+        function updateHistogram(message) {
+            const hist = message.histogram;
+            if (!hist) return;
+
+            currentHistogram = hist;
+            const maxCount = Math.max(...Object.values(hist));
+            
+            // 找到最大值对应的字符
+            let topChar = 'N/A';
+            let topCount = 0;
+            for (const [char, count] of Object.entries(hist)) {
+                if (count > topCount) {
+                    topCount = count;
+                    topChar = char;
+                }
+            }
+
+            // 更新badge
+            if (topCount > 100) {
+                histBadge.innerHTML = `🎯 ${topChar}: ${topCount}`;
+                histBadge.style.background = '#4CAF50';
+            } else if (topCount > 50) {
+                histBadge.innerHTML = `△ ${topChar}: ${topCount}`;
+                histBadge.style.background = '#ffa500';
+            } else {
+                histBadge.innerHTML = `噪声...`;
+                histBadge.style.background = '#999';
+            }
+
+            // 生成直方图HTML
+            let histHtml = '';
+            for (let i = 65; i <= 90; i++) {
+                const char = String.fromCharCode(i);
+                const count = hist[char] || 0;
+                const barWidth = maxCount > 0 ? (count / maxCount) * 100 : 0;
+                
+                histHtml += `
+                    <div class="histogram-item">
+                        <div class="histogram-label">${char}</div>
+                        <div class="histogram-count">${count.toString().padStart(6)}</div>
+                        <div class="histogram-bar" style="width: ${barWidth}%"></div>
+                    </div>
+                `;
+            }
+
+            histogram.innerHTML = histHtml;
+        }
+
+        // 添加日志
+        function addLog(message, type = 'info') {
+            const logLine = document.createElement('div');
+            logLine.className = `log-line log-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            logLine.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.appendChild(logLine);
+            logContainer.scrollTop = logContainer.scrollHeight;
+
+            // 限制日志行数
+            if (logContainer.children.length > 100) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+
+        // 清空日志
+        function clearLogs() {
+            logContainer.innerHTML = '';
+        }
+
+        // 启动攻击
+        function startAttack() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('✗ WebSocket 未连接，请重试', 'error');
+                return;
+            }
+
+            isAttacking = true;
+            updateUIState();
+            currentHistogram = {};
+            histogram.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">攻击进行中...</div>';
+
+            const message = {
+                action: 'start',
+                config: {
+                    variant: variantSelect.value,
+                    cpu_affinity: parseInt(cpuSelect.value),
+                    args: []
+                }
+            };
+
+            ws.send(JSON.stringify(message));
+            statusText.textContent = '攻击中...';
+            addLog(`▶ 启动攻击: ${variantSelect.value} (CPU${cpuSelect.value})`, 'info');
+        }
+
+        // 停止攻击
+        function stopAttack() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('✗ WebSocket 未连接', 'error');
+                return;
+            }
+
+            ws.send(JSON.stringify({ action: 'stop' }));
+            addLog('⏹ 停止攻击', 'warning');
+        }
+
+        // 更新UI状态
+        function updateUIState() {
+            startBtn.disabled = isAttacking;
+            stopBtn.disabled = !isAttacking;
+            variantSelect.disabled = isAttacking;
+            cpuSelect.disabled = isAttacking;
+        }
+
+        // 获取系统元数据
+        async function fetchMetadata() {
+            try {
+                const response = await fetch('/metadata');
+                const data = await response.json();
+                
+                osInfo.textContent = data.os;
+                archInfo.textContent = data.arch;
+                hostInfo.textContent = data.hostname;
+                kernelInfo.textContent = data.kernel;
+            } catch (error) {
+                console.error('Failed to fetch metadata:', error);
+                addLog('✗ 无法获取系统信息', 'warning');
+            }
+        }
+
+        // 初始化应用
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

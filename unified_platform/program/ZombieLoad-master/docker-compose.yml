@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api_server:
+    build:
+      context: .
+      dockerfile: api_server/Dockerfile
+    container_name: zombieload-api
+    ports:
+      - "3030:3030"
+    environment:
+      - ZOMBIELOAD_POC_ROOT=/app/poc
+      - PORT=3030
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # 如果需要在容器外访问日志或输出结果
+      - ./poc_output:/app/output:rw
+    # 如果在Linux上运行某些变体需要特权
+    # privileged: true
+    # cap_add:
+    #   - SYS_PTRACE
+    #   - SYS_ADMIN
+    networks:
+      - zombieload_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3030/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+networks:
+  zombieload_network:
+    driver: bridge

@@ -1,0 +1,23 @@
+{
+  "zombieload": {
+    "source_dir": "zombieload",
+    "runtime_subdir": "zombieload",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4047"],
+    "workdir": "zombieload/api_server",
+    "env": {"PORT": "4047"},
+    "local_api_base": "http://127.0.0.1:4047",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4047/attack"},
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {"config": {"variant": "variant3_windows", "cpu_affinity": 0, "args": []}}
+      },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  }
+}
