@@ -207,4 +207,135 @@
       "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
     }
   }
+},
+  "fallout": {
+    "source_dir": "fallout",
+    "runtime_subdir": "fallout",
+    "start_command": ["bash", "scripts/one_click_start.sh"],
+    "workdir": "fallout",
+    "env": {"PORT": "4038"},
+    "local_api_base": "http://127.0.0.1:4038",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4038/attack"},
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {"config": {"demo": "data_bounce"}}
+      },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
+  "l1tf": {
+    "source_dir": "l1tf",
+    "runtime_subdir": "l1tf",
+    "start_command": ["bash", "scripts/one_click_start.sh"],
+    "workdir": "l1tf",
+    "env": {"PORT": "4048"},
+    "local_api_base": "http://127.0.0.1:4048",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4048/attack"},
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {"config": {}}
+      },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
+  "meltdown": {
+    "source_dir": "meltdown",
+    "runtime_subdir": "meltdown",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4049"],
+    "workdir": "meltdown/api_server",
+    "env": {"PORT": "4049", "MELTDOWN_POC_ROOT": "meltdown/api_server/poc"},
+    "local_api_base": "http://127.0.0.1:4049",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4049/attack"},
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {"config": {"demo": "test", "args": []}}
+      },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  },
+  "meltdown3a_regcheck": {
+    "source_dir": "meltdown-3a",
+    "runtime_subdir": "meltdown-3a",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4051"],
+    "workdir": "meltdown-3a/meltdown3a-backend",
+    "env": {
+      "PORT": "4051"
+    },
+    "local_api_base": "http://127.0.0.1:4051",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4051/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {
+            "profile": "regcheck_scan"
+          }
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "zombieload": {
+    "source_dir": "zombieload",
+    "runtime_subdir": "zombieload",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4047"],
+    "workdir": "zombieload/api_server",
+    "env": {"PORT": "4047"},
+    "local_api_base": "http://127.0.0.1:4047",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4047/attack"},
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {"config": {"variant": "variant3_windows", "cpu_affinity": 0, "args": []}}
+      },
+      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+    }
+  }
 }
+
