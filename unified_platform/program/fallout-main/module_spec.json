@@ -1,0 +1,10 @@
+{
+  "module": "fallout",
+  "platforms": ["linux"],
+  "estimated_runtime_seconds": {"min": 20, "max": 180},
+  "phase_count": 3,
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}
