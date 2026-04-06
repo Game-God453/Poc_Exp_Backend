@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  meltdown-api:
+    build: .
+    ports:
+      - "3030:3030"
+    volumes:
+      - ./poc:/app/poc
+    restart: unless-stopped
+    # PoC 需要 root 权限访问内核功能
+    privileged: true
