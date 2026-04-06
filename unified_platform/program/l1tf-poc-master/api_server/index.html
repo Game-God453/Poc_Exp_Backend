@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L1TF (Foreshadow) 攻击演示</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .status-value {
+            color: #333;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .control-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #f093fb;
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: #e07be0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #3d9aeb;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .output-section {
+            grid-column: 1 / -1;
+        }
+        
+        .hex-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            height: 300px;
+            overflow-y: auto;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        
+        .hex-output::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .hex-output::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+        
+        .hex-output::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+        
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+        
+        .message.info {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+            color: #1565c0;
+        }
+        
+        .message.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+            color: #c62828;
+        }
+        
+        .message.success {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .message.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+            color: #e65100;
+        }
+        
+        .message.debug {
+            background: #f3e5f5;
+            border-left-color: #9c27b0;
+            color: #6a1b9a;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .badge-active {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .badge-inactive {
+            background: #757575;
+            color: white;
+        }
+        
+        .badge-attacking {
+            background: #ff5722;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 L1TF (Foreshadow) 攻击演示</h1>
+            <p>L1 Terminal Fault 漏洞实时演示系统</p>
+        </header>
+        
+        <div class="main-panel">
+            <!-- 左侧：控制面板 -->
+            <div class="card">
+                <h2>⚙️ 控制面板</h2>
+                
+                <div class="control-group">
+                    <label for="physAddr">目标物理地址 (Hex)</label>
+                    <input 
+                        type="text" 
+                        id="physAddr" 
+                        value="0x1000" 
+                        placeholder="例如：0x123456000"
+                    >
+                </div>
+                
+                <div class="control-group">
+                    <label for="readLength">读取字节数</label>
+                    <input 
+                        type="number" 
+                        id="readLength" 
+                        value="64" 
+                        min="1" 
+                        max="4096"
+                    >
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" id="startBtn" onclick="startAttack()">
+                        ▶️ 开始攻击
+                    </button>
+                    <button class="btn-danger" id="stopBtn" onclick="stopAttack()" disabled>
+                        ⏹️ 停止
+                    </button>
+                </div>
+                
+                <button class="btn-secondary" style="margin-top: 10px; width: 100%;" onclick="resetState()">
+                    🔄 重置状态
+                </button>
+            </div>
+            
+            <!-- 右侧：系统信息 -->
+            <div class="card">
+                <h2>📊 系统信息</h2>
+                <div id="systemInfo" class="info-grid">
+                    <div class="status-item">
+                        <span class="status-label">连接状态</span>
+                        <span class="status-value"><span id="connStatus" class="status-badge badge-inactive">离线</span></span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">攻击状态</span>
+                        <span class="status-value"><span id="attackStatus" class="status-badge badge-inactive">待命</span></span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">操作系统</span>
+                        <span class="status-value" id="osInfo">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">处理器</span>
+                        <span class="status-value" id="cpuInfo">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">CPU 核心数</span>
+                        <span class="status-value" id="cpuCount">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">总内存</span>
+                        <span class="status-value" id="memInfo">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 下方：消息和数据输出 -->
+            <div class="card output-section">
+                <h2>📝 消息日志</h2>
+                <div id="messages" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px;">
+                    <div class="message info">👋 等待连接服务器...</div>
+                </div>
+                
+                <h2>💾 泄露的数据</h2>
+                <div class="hex-output" id="hexOutput">
+等待数据...
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const socket = io();
+        let isAttacking = false;
+        
+        // Socket.IO 连接事件
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            updateStatus('connStatus', 'active', 'badge-active', '在线');
+            addMessage('✅ 已连接到服务器', 'success');
+            loadSystemInfo();
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+            updateStatus('connStatus', 'inactive', 'badge-inactive', '离线');
+            addMessage('❌ 已断开连接', 'error');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            isAttacking = false;
+        });
+        
+        // 消息事件处理
+        socket.on('attack_started', (data) => {
+            addMessage(`🎯 攻击已启动 - 地址: ${data.phys_addr}`, 'success');
+            isAttacking = true;
+            updateButtonState();
+        });
+        
+        socket.on('phase_start', (data) => {
+            addMessage(`📍 阶段 [${data.phase_id}] ${data.message}`, 'info');
+        });
+        
+        socket.on('discovery', (data) => {
+            addMessage(`🔍 发现: ${data.discovery_type} - ${JSON.stringify(data.data)}`, 'success');
+        });
+        
+        socket.on('hex_data', (data) => {
+            const hexOutput = document.getElementById('hexOutput');
+            if (hexOutput.textContent.includes('等待数据...')) {
+                hexOutput.textContent = '';
+            }
+            hexOutput.textContent += data.data + '\n';
+            hexOutput.scrollTop = hexOutput.scrollHeight;
+        });
+        
+        socket.on('log', (data) => {
+            addMessage(`📄 ${data.message}`, 'debug');
+        });
+        
+        socket.on('attack_complete', (data) => {
+            if (data.success) {
+                addMessage(`✨ 攻击成功完成！耗时: ${data.total_time_seconds.toFixed(2)}s`, 'success');
+            } else {
+                addMessage(`❌ 攻击失败: ${data.error}`, 'error');
+            }
+            isAttacking = false;
+            updateStatus('attackStatus', 'inactive', 'badge-inactive', '完成');
+            updateButtonState();
+        });
+        
+        socket.on('error', (data) => {
+            addMessage(`⚠️ 错误: ${data.message}`, 'error');
+        });
+        
+        // UI 函数
+        function addMessage(text, type = 'info') {
+            const messagesDiv = document.getElementById('messages');
+            const msgElem = document.createElement('div');
+            msgElem.className = `message ${type}`;
+            msgElem.textContent = text;
+            messagesDiv.appendChild(msgElem);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            // 只保留最后 50 条消息
+            const msgs = messagesDiv.querySelectorAll('.message');
+            if (msgs.length > 50) {
+                msgs[0].remove();
+            }
+        }
+        
+        function updateStatus(elementId, status, badgeClass, text) {
+            const elem = document.getElementById(elementId);
+            elem.textContent = text;
+            elem.className = `status-badge ${badgeClass}`;
+        }
+        
+        function updateButtonState() {
+            document.getElementById('startBtn').disabled = isAttacking;
+            document.getElementById('stopBtn').disabled = !isAttacking;
+            
+            const status = isAttacking ? 'attacking' : 'inactive';
+            const badge = isAttacking ? 'badge-attacking' : 'badge-inactive';
+            const text = isAttacking ? '🔴 攻击中...' : '⚫ 待命';
+            updateStatus('attackStatus', status, badge, text);
+        }
+        
+        function startAttack() {
+            const physAddr = document.getElementById('physAddr').value;
+            const readLength = parseInt(document.getElementById('readLength').value);
+            
+            if (!physAddr.startsWith('0x')) {
+                addMessage('❌ 物理地址必须以 0x 开头', 'error');
+                return;
+            }
+            
+            addMessage(`🚀 启动攻击: ${physAddr}, 读取 ${readLength} 字节`, 'info');
+            document.getElementById('hexOutput').textContent = '数据输出中...\n';
+            
+            socket.emit('start_attack', {
+                phys_addr: physAddr,
+                length: readLength
+            });
+        }
+        
+        function stopAttack() {
+            addMessage('⏹️ 停止攻击...', 'warning');
+            socket.emit('stop_attack');
+        }
+        
+        function resetState() {
+            addMessage('🔄 重置系统状态...', 'info');
+            document.getElementById('hexOutput').textContent = '待攻击...';
+            socket.emit('reset_state');
+        }
+        
+        function loadSystemInfo() {
+            fetch('/metadata')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('osInfo').textContent = data.os;
+                    document.getElementById('cpuInfo').textContent = data.cpu || 'Unknown';
+                    document.getElementById('cpuCount').textContent = data.cpu_count || '-';
+                    document.getElementById('memInfo').textContent = 
+                        data.total_memory_gb ? data.total_memory_gb.toFixed(1) + ' GB' : '-';
+                })
+                .catch(e => console.error('Failed to load system info:', e));
+        }
+    </script>
+</body>
+</html>

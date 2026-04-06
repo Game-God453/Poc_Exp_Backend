@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  l1tf-backend:
+    build:
+      context: .
+      dockerfile: api_server/Dockerfile
+    ports:
+      - "3030:3030"
+    volumes:
+      - /dev:/dev
+      - /proc:/proc
+      - /sys:/sys
+    privileged: true
+    cap_add:
+      - SYS_ADMIN
+      - SYS_PTRACE
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - l1tf-net
+    restart: unless-stopped
+
+networks:
+  l1tf-net:
+    driver: bridge
