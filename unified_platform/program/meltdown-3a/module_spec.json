@@ -1,0 +1,10 @@
+{
+  "module": "meltdown3a_regcheck",
+  "platforms": ["linux"],
+  "estimated_runtime_seconds": {"min": 60, "max": 900},
+  "phase_count": 3,
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}

@@ -1,0 +1,12 @@
+1
+Model name:                           12th Gen Intel(R) Core(TM) i5-1235U
+microcode	: 0xffffffff
+ii  xserver-xorg-video-vmware                  1:13.3.0-3                           amd64        X.Org X server -- VMware display driver
+Cache miss @ 275
+=====================
+Microcode Version:
+Installed Hypervisors:
+=====================
+[94m[+] Detected Intel CPU
+[0m
+[91m[!] wrmsr failed (1).[0m

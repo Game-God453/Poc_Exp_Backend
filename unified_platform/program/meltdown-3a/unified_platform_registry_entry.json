@@ -1,0 +1,47 @@
+{
+  "meltdown3a_regcheck": {
+    "source_dir": "regcheck-main",
+    "runtime_subdir": "regcheck-main",
+    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4051"],
+    "workdir": "regcheck-main/meltdown3a-backend",
+    "env": {
+      "PORT": "4051"
+    },
+    "local_api_base": "http://127.0.0.1:4051",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4051/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {
+            "profile": "regcheck_scan"
+          }
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  }
+}
