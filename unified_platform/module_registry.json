@@ -206,16 +206,15 @@
       "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
       "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
     }
-  }
-},
+  },
   "fallout": {
     "source_dir": "fallout",
     "runtime_subdir": "fallout",
     "start_command": ["bash", "scripts/one_click_start.sh"],
     "workdir": "fallout",
-    "env": {"PORT": "4038"},
-    "local_api_base": "http://127.0.0.1:4038",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4038/attack"},
+    "env": {"PORT": "4039"},
+    "local_api_base": "http://127.0.0.1:4039",
+    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4039/attack"},
     "control": {
       "start": {
         "type": "http",
@@ -336,6 +335,34 @@
       "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
       "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
     }
+  },
+"zombieload_openssl": {
+  "source_dir": "zombieload",
+  "runtime_subdir": "zombieload",
+  "start_command": ["python3", "-m", "uvicorn", "api_server.main:app", "--host", "0.0.0.0", "--port", "4047"],
+  "workdir": "zombieload/api_server",
+  "env": {"PORT": "4047"},
+  "local_api_base": "http://127.0.0.1:4047",
+  "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4047/attack"},
+  "control": {
+    "start": {
+      "type": "http",
+      "method": "POST",
+      "path": "/attack/start",
+      "payload_mode": "json",
+      "default_payload": {
+        "config": {
+          "attack_binary": "attacker/variant3_windows/attacker_aes.exe",
+          "victim_binary": "victim_aes.exe",
+          "auto_start_victim": true,
+          "warmup_seconds": 2,
+          "runtime_seconds": 60
+        }
+      }
+    },
+    "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
+    "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
+    "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
   }
+ }
 }
-
