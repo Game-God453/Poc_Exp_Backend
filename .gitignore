@@ -47,8 +47,8 @@ unified_platform/.selftest_venvs/
 # Local tool state
 .codex
 .env
-frontend_mock/
 
 # Prebuilt binaries / heavyweight artifacts
 unified_platform/program/**/pocs/**/poc_x86
 unified_platform/program/**/vmscape_sp26.pdf
+frontend_mock/
