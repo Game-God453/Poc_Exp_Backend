@@ -5,7 +5,7 @@
   ],
   "estimated_runtime_seconds": {
     "min": 300,
-    "max": 3600
+    "max": 600
   },
   "phase_count": 7,
   "sudo": {
