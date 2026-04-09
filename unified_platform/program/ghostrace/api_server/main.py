@@ -8,9 +8,9 @@ import json
 import logging
 import datetime
 import platform
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pexpect
@@ -89,13 +89,16 @@ async def get_attack_status():
 
 
 @app.post("/attack/start")
-async def start_attack(custom_args: List[str] = None):
+async def start_attack(request: Optional[Dict[str, Any]] = Body(default=None)):
     global attack_executor
     async with attack_lock:
         if attack_executor and attack_executor.is_running:
             raise HTTPException(status_code=409, detail="Attack already in progress")
         if attack_executor is None:
             attack_executor = GhostRaceAttackExecutor(broadcast_message)
+        request_data = request or {}
+        config_data = request_data.get("config", {}) if isinstance(request_data, dict) else {}
+        custom_args = config_data.get("custom_args") if isinstance(config_data, dict) else None
         success = await attack_executor.start_attack(custom_args)
         if not success:
             raise HTTPException(status_code=500, detail="Failed to start attack process")

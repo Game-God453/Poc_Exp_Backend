@@ -9,9 +9,9 @@ import json
 import logging
 import datetime
 import platform
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -88,7 +88,7 @@ async def get_status():
     }
 
 @app.post("/attack/start")
-async def start_attack(instruction_type: str = None, custom_args: List[str] = None):
+async def start_attack(request: Optional[Dict[str, Any]] = Body(default=None)):
     """
     Start BPI attack execution
     
@@ -113,6 +113,11 @@ async def start_attack(instruction_type: str = None, custom_args: List[str] = No
         if attack_executor is None:
             attack_executor = BPIAttackExecutor(broadcast_message)
         
+        request_data = request or {}
+        config_data = request_data.get("config", {}) if isinstance(request_data, dict) else {}
+        instruction_type = config_data.get("instruction_type") if isinstance(config_data, dict) else None
+        custom_args = config_data.get("custom_args") if isinstance(config_data, dict) else None
+
         # Start attack
         success = await attack_executor.start_attack(instruction_type, custom_args)
         
