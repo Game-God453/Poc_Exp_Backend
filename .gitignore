@@ -1,6 +1,9 @@
 # Python cache
 __pycache__/
+**/__pycache__/
 *.py[cod]
+*.pyc
+*.pyo
 *$py.class
 
 # Virtual environments
@@ -38,6 +41,8 @@ logs/
 
 # Unified platform runtime output
 unified_platform/storage/
+unified_platform/selftest_reports/
+unified_platform/.selftest_venvs/
 
 # Local tool state
 .codex

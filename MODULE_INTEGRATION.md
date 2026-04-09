@@ -3,6 +3,10 @@
 本文档只面向 POC/EXP 程序开发者。  
 目标是让你的模块能被 unified_platform 主程序统一打包、统一控制、统一转发到网站前端。
 
+在开始改代码前，请先看：
+
+- `SELFTEST_GUIDE.md`（模块自测程序使用说明）
+
 ## 1. 目录与文件强制要求
 
 模块必须放在：
@@ -215,6 +219,15 @@
 
 ## 10. 开发自测建议
 
-1. 先调用 `GET /api/v1/registry/validate` 看标准校验结果
-2. 再调用 `POST /api/v1/bundles/create` 验证是否可打包
-3. 用你们实际网站前端（或自建 WS 调试客户端）走一遍 start/stop/reset/status 与 WS 事件流
+1. 先阅读 `SELFTEST_GUIDE.md`
+2. 再运行平台自测脚本（推荐）：
+   `python3 unified_platform/tools/module_selftest.py`
+3. 调用 `GET /api/v1/registry/validate` 看标准校验结果
+4. 调用 `POST /api/v1/bundles/create` 验证是否可打包
+5. 用你们实际网站前端（或自建 WS 调试客户端）走一遍 start/stop/reset/status 与 WS 事件流
+
+自测脚本能力：
+- 自动扫描 `unified_platform/program/*` 并列出可自测模块
+- 交互选择一个模块后，自动启动模块后端并模拟 `start/status/stop/reset`
+- 连接 `WS /attack` 校验阶段事件、`report_file` 与 `attack_complete` 顺序
+- 生成 Markdown 报告到 `unified_platform/selftest_reports/`

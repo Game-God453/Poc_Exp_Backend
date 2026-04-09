@@ -8,11 +8,13 @@
 
 ## 必看文档（按顺序）
 
-1. `MODULE_INTEGRATION.md`  
+1. `SELFTEST_GUIDE.md`  
+   自测程序的运行与报告解读，先跑通再改细节。
+2. `MODULE_INTEGRATION.md`  
    接入标准主文档，包含接口、事件流、报告阶段、目录和文件要求。
-2. `templates/module_template/`  
+3. `templates/module_template/`  
    模板目录，直接对照补齐你自己的模块结构与文档。
-3. `module_registry.json`  
+4. `module_registry.json`  
    按 `MODULE_INTEGRATION.md` 要求填写本模块注册信息。
 
 ## 不要看 / 不要按它开发

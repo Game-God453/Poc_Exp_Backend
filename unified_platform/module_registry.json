@@ -1,279 +1,593 @@
 {
-  "vmscape_project": {
-    "source_dir": "vmscape_project",
-    "runtime_subdir": "vmscape_project",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4037"],
-    "workdir": "vmscape_project/api_server",
-    "env": {"PORT": "4037"},
+  "vmscape": {
+    "source_dir": "vmscape",
+    "runtime_subdir": "vmscape",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4037"
+    ],
+    "workdir": "vmscape/api_server",
+    "env": {
+      "PORT": "4037"
+    },
     "local_api_base": "http://127.0.0.1:4037",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4037/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4037/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {}}
+        "default_payload": {
+          "config": {}
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "retbleed_project": {
-    "source_dir": "RetBleed_project",
-    "runtime_subdir": "RetBleed_project",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3034"],
-    "workdir": "RetBleed_project/api_server",
-    "env": {"PORT": "3034"},
+  "retbleed": {
+    "source_dir": "retbleed",
+    "runtime_subdir": "retbleed",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "3034"
+    ],
+    "workdir": "retbleed/api_server",
+    "env": {
+      "PORT": "3034"
+    },
     "local_api_base": "http://127.0.0.1:3034",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:3034/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:3034/attack"
+    },
     "control": {
-      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "none"
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "its_project": {
-    "source_dir": "ITS_project",
-    "runtime_subdir": "ITS_project",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "3032"],
-    "workdir": "ITS_project/api_server",
-    "env": {"PORT": "3032"},
+  "its": {
+    "source_dir": "its",
+    "runtime_subdir": "its",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "3032"
+    ],
+    "workdir": "its/api_server",
+    "env": {
+      "PORT": "3032"
+    },
     "local_api_base": "http://127.0.0.1:3032",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:3032/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:3032/attack"
+    },
     "control": {
-      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "none"
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "transientfail_spectre_v1": {
-    "source_dir": "transientfail",
-    "runtime_subdir": "transientfail",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4041"],
-    "workdir": "transientfail/api_server",
-    "env": {"PORT": "4041"},
+  "spectre_v1": {
+    "source_dir": "spectre_v1",
+    "runtime_subdir": "spectre_v1",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4041"
+    ],
+    "workdir": "spectre_v1/api_server",
+    "env": {
+      "PORT": "4041"
+    },
     "local_api_base": "http://127.0.0.1:4041",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4041/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4041/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"variants": ["v1"], "profile": "spectre_v1", "build_timeout_sec": 180, "case_timeout_sec": 120}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 180,
+            "case_timeout_sec": 120
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "transientfail_spectre_v2": {
-    "source_dir": "transientfail",
-    "runtime_subdir": "transientfail",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4042"],
-    "workdir": "transientfail/api_server",
-    "env": {"PORT": "4042"},
+  "spectre_v2": {
+    "source_dir": "spectre_v2",
+    "runtime_subdir": "spectre_v2",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4042"
+    ],
+    "workdir": "spectre_v2/api_server",
+    "env": {
+      "PORT": "4042"
+    },
     "local_api_base": "http://127.0.0.1:4042",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4042/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4042/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"variants": ["v2"], "profile": "spectre_v2", "build_timeout_sec": 180, "case_timeout_sec": 120}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 180,
+            "case_timeout_sec": 120
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "transientfail_spectre_v4": {
-    "source_dir": "transientfail",
-    "runtime_subdir": "transientfail",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4043"],
-    "workdir": "transientfail/api_server",
-    "env": {"PORT": "4043"},
+  "spectre_v4": {
+    "source_dir": "spectre_v4",
+    "runtime_subdir": "spectre_v4",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4043"
+    ],
+    "workdir": "spectre_v4/api_server",
+    "env": {
+      "PORT": "4043"
+    },
     "local_api_base": "http://127.0.0.1:4043",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4043/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4043/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"variants": ["v4"], "profile": "spectre_v4", "build_timeout_sec": 180, "case_timeout_sec": 120}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 180,
+            "case_timeout_sec": 120
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "transientfail_spectre_v5": {
-    "source_dir": "transientfail",
-    "runtime_subdir": "transientfail",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4044"],
-    "workdir": "transientfail/api_server",
-    "env": {"PORT": "4044"},
+  "spectre_v5": {
+    "source_dir": "spectre_v5",
+    "runtime_subdir": "spectre_v5",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4044"
+    ],
+    "workdir": "spectre_v5/api_server",
+    "env": {
+      "PORT": "4044"
+    },
     "local_api_base": "http://127.0.0.1:4044",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4044/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4044/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"variants": ["v5"], "profile": "spectre_v5", "build_timeout_sec": 180, "case_timeout_sec": 120}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 180,
+            "case_timeout_sec": 120
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "mastik_flush_reload": {
-    "source_dir": "mastik",
-    "runtime_subdir": "mastik",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4045"],
-    "workdir": "mastik/api_server",
-    "env": {"PORT": "4045"},
+  "flush_reload": {
+    "source_dir": "flush_reload",
+    "runtime_subdir": "flush_reload",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4045"
+    ],
+    "workdir": "flush_reload/api_server",
+    "env": {
+      "PORT": "4045"
+    },
     "local_api_base": "http://127.0.0.1:4045",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4045/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4045/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"profile": "flush_reload", "attack_types": ["flush_reload"], "build_timeout_sec": 300}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 300
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "mastik_prime_probe": {
-    "source_dir": "mastik",
-    "runtime_subdir": "mastik",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4046"],
-    "workdir": "mastik/api_server",
-    "env": {"PORT": "4046"},
+  "prime_probe": {
+    "source_dir": "prime_probe",
+    "runtime_subdir": "prime_probe",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4046"
+    ],
+    "workdir": "prime_probe/api_server",
+    "env": {
+      "PORT": "4046"
+    },
     "local_api_base": "http://127.0.0.1:4046",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4046/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4046/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
         "payload_mode": "json",
-        "default_payload": {"config": {"profile": "prime_probe", "attack_types": ["prime_probe"], "build_timeout_sec": 300}}
+        "default_payload": {
+          "config": {
+            "build_timeout_sec": 300
+          }
+        }
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
-  }
-,
-  "bpi_project": {
-    "source_dir": "BPI_project",
-    "runtime_subdir": "BPI_project",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4038"],
-    "workdir": "BPI_project/api_server",
-    "env": {"PORT": "4038"},
+  },
+  "bpi": {
+    "source_dir": "bpi",
+    "runtime_subdir": "bpi",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4038"
+    ],
+    "workdir": "bpi/api_server",
+    "env": {
+      "PORT": "4038"
+    },
     "local_api_base": "http://127.0.0.1:4038",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4038/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4038/attack"
+    },
     "control": {
-      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "none"
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
-  "ghostrace_project": {
-    "source_dir": "GhostRace_project",
-    "runtime_subdir": "GhostRace_project",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4033"],
-    "workdir": "GhostRace_project/api_server",
-    "env": {"PORT": "4033"},
+  "ghostrace": {
+    "source_dir": "ghostrace",
+    "runtime_subdir": "ghostrace",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4033"
+    ],
+    "workdir": "ghostrace/api_server",
+    "env": {
+      "PORT": "4033"
+    },
     "local_api_base": "http://127.0.0.1:4033",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4033/attack"},
-    "control": {
-      "start": {"type": "http", "method": "POST", "path": "/attack/start", "payload_mode": "none"},
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
-    }
-  },
-  "fallout": {
-    "source_dir": "fallout",
-    "runtime_subdir": "fallout",
-    "start_command": ["bash", "scripts/one_click_start.sh"],
-    "workdir": "fallout",
-    "env": {"PORT": "4039"},
-    "local_api_base": "http://127.0.0.1:4039",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4039/attack"},
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4033/attack"
+    },
     "control": {
       "start": {
         "type": "http",
         "method": "POST",
         "path": "/attack/start",
-        "payload_mode": "json",
-        "default_payload": {"config": {"demo": "data_bounce"}}
+        "payload_mode": "none"
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
-    }
-  },
-  "l1tf": {
-    "source_dir": "l1tf",
-    "runtime_subdir": "l1tf",
-    "start_command": ["bash", "scripts/one_click_start.sh"],
-    "workdir": "l1tf",
-    "env": {"PORT": "4048"},
-    "local_api_base": "http://127.0.0.1:4048",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4048/attack"},
-    "control": {
-      "start": {
+      "stop": {
         "type": "http",
         "method": "POST",
-        "path": "/attack/start",
-        "payload_mode": "json",
-        "default_payload": {"config": {}}
+        "path": "/attack/stop",
+        "payload_mode": "none"
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
-    }
-  },
-  "meltdown": {
-    "source_dir": "meltdown",
-    "runtime_subdir": "meltdown",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4049"],
-    "workdir": "meltdown/api_server",
-    "env": {"PORT": "4049", "MELTDOWN_POC_ROOT": "meltdown/api_server/poc"},
-    "local_api_base": "http://127.0.0.1:4049",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4049/attack"},
-    "control": {
-      "start": {
+      "reset": {
         "type": "http",
         "method": "POST",
-        "path": "/attack/start",
-        "payload_mode": "json",
-        "default_payload": {"config": {"demo": "test", "args": []}}
+        "path": "/attack/reset",
+        "payload_mode": "none"
       },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
     }
   },
   "meltdown3a_regcheck": {
     "source_dir": "meltdown-3a",
     "runtime_subdir": "meltdown-3a",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4051"],
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4051"
+    ],
     "workdir": "meltdown-3a/meltdown3a-backend",
     "env": {
       "PORT": "4051"
@@ -314,55 +628,5 @@
         "payload_mode": "none"
       }
     }
-  },
-  "zombieload": {
-    "source_dir": "zombieload",
-    "runtime_subdir": "zombieload",
-    "start_command": ["python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4047"],
-    "workdir": "zombieload/api_server",
-    "env": {"PORT": "4047"},
-    "local_api_base": "http://127.0.0.1:4047",
-    "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4047/attack"},
-    "control": {
-      "start": {
-        "type": "http",
-        "method": "POST",
-        "path": "/attack/start",
-        "payload_mode": "json",
-        "default_payload": {"config": {"variant": "variant3_windows", "cpu_affinity": 0, "args": []}}
-      },
-      "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-      "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-      "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
-    }
-  },
-"zombieload_openssl": {
-  "source_dir": "zombieload",
-  "runtime_subdir": "zombieload",
-  "start_command": ["python3", "-m", "uvicorn", "api_server.main:app", "--host", "0.0.0.0", "--port", "4047"],
-  "workdir": "zombieload/api_server",
-  "env": {"PORT": "4047"},
-  "local_api_base": "http://127.0.0.1:4047",
-  "event_stream": {"type": "websocket_json", "url": "ws://127.0.0.1:4047/attack"},
-  "control": {
-    "start": {
-      "type": "http",
-      "method": "POST",
-      "path": "/attack/start",
-      "payload_mode": "json",
-      "default_payload": {
-        "config": {
-          "attack_binary": "attacker/variant3_windows/attacker_aes.exe",
-          "victim_binary": "victim_aes.exe",
-          "auto_start_victim": true,
-          "warmup_seconds": 2,
-          "runtime_seconds": 60
-        }
-      }
-    },
-    "stop": {"type": "http", "method": "POST", "path": "/attack/stop", "payload_mode": "none"},
-    "reset": {"type": "http", "method": "POST", "path": "/attack/reset", "payload_mode": "none"},
-    "status": {"type": "http", "method": "GET", "path": "/attack/status", "payload_mode": "none"}
   }
- }
 }

@@ -50,7 +50,7 @@
 
 ```json
 {
-  "modules": ["meltdown", "BPI_project"],
+  "modules": ["meltdown", "bpi"],
   "auto_start": false,
   "ttl_hours": 24
 }
@@ -73,7 +73,7 @@
   "commands": [
     {
       "platform": "linux",
-      "modules": ["vmscape_project", "mastik_flush_reload"],
+      "modules": ["vmscape", "flush_reload"],
       "bundle_id": "7cde1d4919bc4d53",
       "session_id": "eaf5b0d58ec54e68a001f777db1bac1d",
       "command": "curl -fsSL '.../launcher.sh?...' | bash",
@@ -169,7 +169,7 @@
   "type": "frontend_connected",
   "session_id": "db5272e4eaed4898a67175ea593460e8",
   "agent_connected": false,
-  "modules": ["meltdown", "BPI_project"],
+  "modules": ["meltdown", "bpi"],
   "timestamp": "2026-03-31T08:00:00Z"
 }
 ```
@@ -361,7 +361,7 @@ agent 级别错误：
 ```json
 {
   "type": "module_event",
-  "module": "vmscape_project",
+  "module": "vmscape",
   "payload": {
     "type": "phase_progress",
     "phase_index": 1,
@@ -418,6 +418,10 @@ agent 级别错误：
   "timestamp": "2026-03-31T08:01:01Z"
 }
 ```
+
+说明：当前接入模块中，`payload.type = "attack_complete"` 的 `success` 语义为“漏洞结论”：
+- `true`：检测到与该 PoC/EXP 设计一致的漏洞现象（判定存在漏洞）
+- `false`：本次运行未观测到足够证据（未确认漏洞）
 
 ### 8.10 `agent_passthrough`
 
