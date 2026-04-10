@@ -575,7 +575,163 @@
       }
     }
   },
-  "meltdown3a_regcheck": {
+  "fallout-main": {
+    "source_dir": "fallout-main",
+    "runtime_subdir": "fallout-main",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4052"
+    ],
+    "workdir": "fallout-main/backend",
+    "env": {
+      "PORT": "4052"
+    },
+    "local_api_base": "http://127.0.0.1:4052",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4052/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {}
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "l1tf-poc-master": {
+    "source_dir": "l1tf-poc-master",
+    "runtime_subdir": "l1tf-poc-master",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4053"
+    ],
+    "workdir": "l1tf-poc-master/api_server",
+    "env": {
+      "PORT": "4053"
+    },
+    "local_api_base": "http://127.0.0.1:4053",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4053/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {}
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "meltdown-master": {
+    "source_dir": "meltdown-master",
+    "runtime_subdir": "meltdown-master",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4054"
+    ],
+    "workdir": "meltdown-master/api_server",
+    "env": {
+      "PORT": "4054"
+    },
+    "local_api_base": "http://127.0.0.1:4054",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4054/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {}
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "meltdown-3a": {
     "source_dir": "meltdown-3a",
     "runtime_subdir": "meltdown-3a",
     "start_command": [
@@ -607,6 +763,110 @@
           "config": {
             "profile": "regcheck_scan"
           }
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "ZombieLoad-master": {
+    "source_dir": "ZombieLoad-master",
+    "runtime_subdir": "ZombieLoad-master",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4055"
+    ],
+    "workdir": "ZombieLoad-master/api_server",
+    "env": {
+      "PORT": "4055"
+    },
+    "local_api_base": "http://127.0.0.1:4055",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4055/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {}
+        }
+      },
+      "stop": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/stop",
+        "payload_mode": "none"
+      },
+      "reset": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/reset",
+        "payload_mode": "none"
+      },
+      "status": {
+        "type": "http",
+        "method": "GET",
+        "path": "/attack/status",
+        "payload_mode": "none"
+      }
+    }
+  },
+  "zombieload-exp": {
+    "source_dir": "zombieload-exp",
+    "runtime_subdir": "zombieload-exp",
+    "start_command": [
+      "python3",
+      "-m",
+      "uvicorn",
+      "main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "4056"
+    ],
+    "workdir": "zombieload-exp/api_server",
+    "env": {
+      "PORT": "4056"
+    },
+    "local_api_base": "http://127.0.0.1:4056",
+    "event_stream": {
+      "type": "websocket_json",
+      "url": "ws://127.0.0.1:4056/attack"
+    },
+    "control": {
+      "start": {
+        "type": "http",
+        "method": "POST",
+        "path": "/attack/start",
+        "payload_mode": "json",
+        "default_payload": {
+          "config": {}
         }
       },
       "stop": {

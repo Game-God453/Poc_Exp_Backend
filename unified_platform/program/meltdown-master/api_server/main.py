@@ -61,7 +61,8 @@ current_run: Dict[str, Any] = {
     "stop_requested": False,
 }
 
-POC_ROOT = os.environ.get("MELTDOWN_POC_ROOT", "/app/poc")
+DEFAULT_POC_ROOT = os.path.join(os.path.dirname(__file__), "poc")
+POC_ROOT = os.environ.get("MELTDOWN_POC_ROOT", DEFAULT_POC_ROOT)
 
 
 class AttackStartRequest(BaseModel):
@@ -478,6 +479,89 @@ async def run_poc_demo(demo: str, args: Optional[List[str]], config: Dict[str, A
     }
 
 
+async def emit_start_failure(demo: str, args: List[str], config: Dict[str, Any], reason: str) -> Dict[str, Any]:
+    started_at = get_timestamp()
+    finished_at = get_timestamp()
+
+    current_run.update(
+        {
+            "run_id": str(uuid.uuid4()),
+            "demo": demo,
+            "args": args,
+            "config": config,
+            "started_at": started_at,
+            "finished_at": finished_at,
+            "output_lines": [reason],
+            "discoveries": [],
+            "report": None,
+            "return_code": -1,
+            "stop_requested": False,
+        }
+    )
+
+    attack_state["status"] = "error"
+    attack_state["current_demo"] = demo
+    attack_state["current_config"] = config
+    attack_state["started_at"] = started_at
+    attack_state["finished_at"] = finished_at
+    attack_state["stop_requested"] = False
+    attack_state["error"] = reason
+
+    await emit_phase_start(1, "environment_build", "环境依赖检查中", "animation")
+    await emit_phase_progress(1, "environment_build", "环境依赖检查失败", {"percent": 100, "message": reason}, "progress_bar")
+    await emit_phase_start(4, "report_generation", "生成报告中", "animation")
+
+    report_id = str(uuid.uuid4())
+    report_summary = {
+        "report_id": report_id,
+        "module": MODULE_NAME,
+        "demo": demo,
+        "success": False,
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "summary": reason,
+        "findings": [],
+        "artifacts": [{"name": "report.md", "format": "markdown"}],
+    }
+    report_markdown = build_report_markdown()
+
+    attack_state["last_execution"] = summarize_execution()
+    attack_state["last_report"] = report_summary
+
+    await broadcast_ws_message(
+        {
+            "type": "report_file",
+            "phase_index": 4,
+            "phase_name": "report_generation",
+            "report_file": {
+                "name": "report.md",
+                "format": "markdown",
+                "content": report_markdown,
+            },
+            "display": "报告已生成",
+            "render": "markdown",
+        }
+    )
+
+    await broadcast_ws_message(
+        {
+            "type": "attack_complete",
+            "success": False,
+            "report": report_summary,
+        }
+    )
+
+    return {
+        "status": "running",
+        "module": MODULE_NAME,
+        "demo": demo,
+        "args": args,
+        "pid": None,
+        "started_at": started_at,
+        "warning": reason,
+    }
+
+
 async def stop_running_attack(force: bool = True) -> Dict[str, Any]:
     global attack_process
 
@@ -519,15 +603,13 @@ async def get_status():
 
 @app.post("/attack/start")
 async def start_attack(req: AttackStartRequest):
+    demo, args, config = normalize_start_request(req)
     try:
-        demo, args, config = normalize_start_request(req)
         return await run_poc_demo(demo, args, config)
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
     except RuntimeError as e:
         raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        return await emit_start_failure(demo, args, config, str(e))
 
 
 @app.post("/attack/stop")

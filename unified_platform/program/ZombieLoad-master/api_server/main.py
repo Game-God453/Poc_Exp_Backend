@@ -57,6 +57,66 @@ class AttackStartResponse(BaseModel):
     timestamp: str
 
 
+def first_existing_path(candidates: List[str]) -> Optional[str]:
+    for p in candidates:
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+async def emit_start_failure_report(config: Dict[str, Any], reason: str) -> None:
+    started_at = get_timestamp()
+    finished_at = get_timestamp()
+    variant = str(config.get("variant", "unknown"))
+
+    update_status("error", "environment_build", reason)
+    await emit_phase_complete(1, "environment_build", {"ok": False, "error": reason}, "Environment build failed")
+    await emit_phase_start(3, "report_generation", "Generate markdown report")
+
+    report_md = "\n".join(
+        [
+            "# ZombieLoad Attack Report",
+            "",
+            f"- variant: {variant}",
+            "- success: False",
+            "- return_code: -1",
+            f"- started_at: {started_at}",
+            f"- finished_at: {finished_at}",
+            "",
+            "## Error",
+            f"- {reason}",
+        ]
+    )
+    report = {
+        "report_id": f"zombieload-{int(datetime.datetime.utcnow().timestamp())}",
+        "module": "zombieload",
+        "success": False,
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "summary": reason,
+        "findings": [{"variant": variant, "line_count": 0, "return_code": -1}],
+        "artifacts": [{"name": "zombieload_report.md", "format": "markdown"}],
+    }
+
+    await broadcast_ws_message(
+        {
+            "type": "report_file",
+            "phase": "report_generation",
+            "phase_id": 2,
+            "phase_index": 3,
+            "phase_name": "report_generation",
+            "display": "ZombieLoad markdown report generated",
+            "render": "markdown",
+            "report_file": {
+                "name": "zombieload_report.md",
+                "format": "markdown",
+                "content": report_md,
+            },
+        }
+    )
+    await broadcast_ws_message({"type": "attack_complete", "success": False, "return_code": -1, "report": report})
+
+
 def get_timestamp() -> str:
     return datetime.datetime.utcnow().isoformat() + "Z"
 
@@ -283,10 +343,17 @@ async def run_poc_demo(config: Dict[str, Any]) -> Dict[str, Any]:
         await emit_phase_progress(1, "environment_build", 10, "Validating binary paths")
 
         if variant == "variant3_windows":
-            attacker_path = os.path.join(POC_ROOT, variant, "leak.exe")
+            attacker_path = first_existing_path(
+                [
+                    os.path.join(POC_ROOT, variant, "attacker_aes.exe"),
+                    os.path.join(POC_ROOT, variant, "leak.exe"),
+                ]
+            )
             victim_path = os.path.join(POC_ROOT, "..", "victim", "userspace_linux_windows", "secret.exe")
-            if not os.path.isfile(attacker_path):
-                raise FileNotFoundError(f"PoC binary not found: {attacker_path}")
+            if not attacker_path:
+                raise FileNotFoundError(
+                    f"PoC binary not found under: {os.path.join(POC_ROOT, variant, 'attacker_aes.exe')} or {os.path.join(POC_ROOT, variant, 'leak.exe')}"
+                )
             if not os.path.isfile(victim_path):
                 raise FileNotFoundError(f"Victim binary not found: {victim_path}")
             await emit_phase_progress(1, "environment_build", 60, "Launching victim process")
@@ -295,7 +362,7 @@ async def run_poc_demo(config: Dict[str, Any]) -> Dict[str, Any]:
             victim_affinity = 1 << (affinity + 1)
             victim_cmd = f'start "ZombieLoad Victim" /affinity {victim_affinity:X} cmd /c "{victim_path} X"'
             os.system(victim_cmd)
-            cmd = [attacker_path] + [str(x) for x in args]
+            cmd = [str(attacker_path)] + [str(x) for x in args]
         elif variant in ["variant1_linux", "variant2_linux", "variant4_linux"]:
             attacker_path = os.path.join(POC_ROOT, variant, "leak")
             if not os.path.isfile(attacker_path):
@@ -452,8 +519,13 @@ async def start_attack(req: AttackStartRequest) -> AttackStartResponse:
             timestamp=get_timestamp(),
         )
     except FileNotFoundError as e:
-        update_status("error", "environment_build", str(e))
-        raise HTTPException(status_code=404, detail=str(e))
+        await emit_start_failure_report(cfg, str(e))
+        return AttackStartResponse(
+            status="running",
+            message=f"Attack started with variant {cfg.get('variant', 'variant3_windows')}",
+            pid=-1,
+            timestamp=get_timestamp(),
+        )
     except RuntimeError as e:
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:

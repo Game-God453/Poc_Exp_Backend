@@ -1,0 +1,10 @@
+{
+  "module": "zombieload-exp",
+  "platforms": ["linux", "windows"],
+  "estimated_runtime_seconds": {"min": 60, "max": 600},
+  "phase_count": 4,
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}

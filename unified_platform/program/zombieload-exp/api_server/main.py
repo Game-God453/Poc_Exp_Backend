@@ -473,7 +473,52 @@ async def _run_attack(config: Dict[str, Any]) -> None:
     except Exception as exc:
         update_status("error", status_state.get("current_phase"))
         await broadcast({"type": "error", "message": str(exc)})
-        await broadcast({"type": "attack_complete", "success": False})
+        started_at = status_state.get("started_at") or ts()
+        finished_at = ts()
+        err_text = str(exc)
+        report_md = "\n".join(
+            [
+                "# ZombieLoad OpenSSL AES Report",
+                "",
+                f"- started_at: {started_at}",
+                f"- finished_at: {finished_at}",
+                "- success: False",
+                "",
+                "## Error",
+                f"- {err_text}",
+            ]
+        ) + "\n"
+
+        report_obj = {
+            "report_id": uuid.uuid4().hex,
+            "module": "zombieload",
+            "success": False,
+            "started_at": started_at,
+            "finished_at": finished_at,
+            "summary": err_text,
+            "findings": [],
+            "artifacts": [{"name": "zombieload_report.md", "format": "markdown"}],
+        }
+        last_report = report_obj
+        last_summary = {"error": err_text}
+
+        await broadcast(
+            {
+                "type": "report_file",
+                "phase": "report_generation",
+                "phase_id": 3,
+                "phase_index": 4,
+                "phase_name": "report_generation",
+                "report_file": {
+                    "name": "zombieload_report.md",
+                    "format": "markdown",
+                    "content": report_md,
+                },
+                "display": "Report generated",
+                "render": "markdown",
+            }
+        )
+        await broadcast({"type": "attack_complete", "success": False, "report": report_obj})
     finally:
         await _terminate_process(attack_process)
         await _terminate_process(victim_process)
