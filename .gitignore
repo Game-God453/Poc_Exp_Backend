@@ -52,3 +52,5 @@ unified_platform/.selftest_venvs/
 unified_platform/program/**/pocs/**/poc_x86
 unified_platform/program/**/vmscape_sp26.pdf
 frontend_mock/
+frontend_handoff.zip
+frontend_handoff/

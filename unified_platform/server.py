@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
@@ -31,6 +32,13 @@ STANDARD_REQUIREMENTS_CANDIDATES = [
 PUBLIC_BASE_URL = os.getenv("PLATFORM_PUBLIC_BASE_URL", "http://127.0.0.1:8090").rstrip("/")
 
 app = FastAPI(title="POC/EXP Bundle Orchestrator", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def utc_now_iso() -> str:
