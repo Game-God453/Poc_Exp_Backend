@@ -25,9 +25,29 @@ cd unified_platform
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-export PLATFORM_PUBLIC_BASE_URL="http://127.0.0.1:8090"
+# 监听地址（服务实际 bind）
+export PLATFORM_BIND_HOST="0.0.0.0"
+export PLATFORM_BIND_PORT="8090"
+
+# 对前端/目标机暴露的访问地址（二选一）
+# 方式 A：只配 host/scheme，自动拼接端口
+export PLATFORM_PUBLIC_SCHEME="http"
+export PLATFORM_PUBLIC_HOST="127.0.0.1"
+# 方式 B：直接给完整地址（优先级最高）
+# export PLATFORM_PUBLIC_BASE_URL="http://127.0.0.1:8090"
+
 python3 server.py
 ```
+
+### 地址相关环境变量说明
+
+- `PLATFORM_BIND_HOST`：`uvicorn` 监听地址，默认 `0.0.0.0`
+- `PLATFORM_BIND_PORT`：`uvicorn` 监听端口，默认 `8090`
+- `PLATFORM_PUBLIC_SCHEME`：对外地址协议，默认 `http`
+- `PLATFORM_PUBLIC_HOST`：对外地址主机名/IP，默认 `127.0.0.1`
+- `PLATFORM_PUBLIC_BASE_URL`：完整对外地址（优先级最高，默认按上面三项拼接）
+
+说明：后端返回给前端的 HTTP/WS 地址、以及一键命令里的下载地址，都会基于 `PLATFORM_PUBLIC_BASE_URL`。
 
 ## 标准校验
 

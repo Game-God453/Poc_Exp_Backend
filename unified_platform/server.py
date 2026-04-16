@@ -29,7 +29,17 @@ STANDARD_REQUIREMENTS_CANDIDATES = [
     "backend/requirements.txt",
 ]
 
-PUBLIC_BASE_URL = os.getenv("PLATFORM_PUBLIC_BASE_URL", "http://127.0.0.1:8090").rstrip("/")
+PLATFORM_BIND_HOST = os.getenv("PLATFORM_BIND_HOST", "0.0.0.0").strip() or "0.0.0.0"
+try:
+    PLATFORM_BIND_PORT = int(os.getenv("PLATFORM_BIND_PORT", "8090"))
+except ValueError:
+    PLATFORM_BIND_PORT = 8090
+PLATFORM_PUBLIC_SCHEME = os.getenv("PLATFORM_PUBLIC_SCHEME", "http").strip() or "http"
+PLATFORM_PUBLIC_HOST = os.getenv("PLATFORM_PUBLIC_HOST", "127.0.0.1").strip() or "127.0.0.1"
+PUBLIC_BASE_URL = os.getenv(
+    "PLATFORM_PUBLIC_BASE_URL",
+    f"{PLATFORM_PUBLIC_SCHEME}://{PLATFORM_PUBLIC_HOST}:{PLATFORM_BIND_PORT}",
+).rstrip("/")
 
 app = FastAPI(title="POC/EXP Bundle Orchestrator", version="0.1.0")
 app.add_middleware(
@@ -843,4 +853,4 @@ if __name__ == "__main__":
     import uvicorn
 
     _ensure_dirs()
-    uvicorn.run("server:app", host="0.0.0.0", port=8090, reload=False)
+    uvicorn.run("server:app", host=PLATFORM_BIND_HOST, port=PLATFORM_BIND_PORT, reload=False)

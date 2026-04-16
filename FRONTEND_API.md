@@ -15,8 +15,14 @@
 
 示例（本地）：
 
-- HTTP: `http://127.0.0.1:8090`
-- WS: `ws://127.0.0.1:8090`
+- HTTP 示例：`http://127.0.0.1:8090`
+- WS 示例：`ws://127.0.0.1:8090`
+
+说明：实际地址由后端环境变量控制（见根目录 `README.md`）：
+
+- `PLATFORM_BIND_HOST` / `PLATFORM_BIND_PORT`
+- `PLATFORM_PUBLIC_SCHEME` / `PLATFORM_PUBLIC_HOST`
+- 或直接 `PLATFORM_PUBLIC_BASE_URL`（最高优先级）
 
 ## 3. 模块查询接口
 
