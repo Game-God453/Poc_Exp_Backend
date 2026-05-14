@@ -20,6 +20,27 @@
 
 ## 本地启动（平台维护者）
 
+### 使用 Docker Compose 部署（推荐）
+
+我们推荐使用 Docker Compose 进行一键部署，不仅方便且自动隔离环境。
+
+```bash
+# 后台构建并启动服务
+docker compose up -d --build
+
+# 查看运行日志
+docker compose logs -f
+
+# 关闭并移除容器
+docker compose down
+```
+
+服务启动后默认会映射在 `8090` 端口。
+
+### 手动虚拟环境部署
+
+如果你需要进行开发调试，可以使用传统的虚拟环境方式：
+
 ```bash
 cd unified_platform
 python3 -m venv .venv
