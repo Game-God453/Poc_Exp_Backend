@@ -294,9 +294,9 @@ async def run_attack(config: Dict[str, Any]) -> None:
         eval_result = evaluate_case_output(run_out["lines"])
 
         ok = (run_out["exit_code"] == 0) and (not run_out["timeout"]) and (eval_result["line_count"] > 0)
-        # For this PoC, main loop exits only after leak condition is satisfied,
-        # then prints "[>] Done". This is the primary vulnerability evidence.
-        vuln_hit = (run_out["exit_code"] == 0) and (not run_out["timeout"]) and bool(eval_result["has_done_marker"])
+        # Secret marker is the primary evidence. A run may still be terminated by
+        # timeout after printing leaked data, so exit status must not suppress hit.
+        vuln_hit = bool(eval_result["has_secret_marker"])
         execution_ok = execution_ok and ok
 
         case_result = {
