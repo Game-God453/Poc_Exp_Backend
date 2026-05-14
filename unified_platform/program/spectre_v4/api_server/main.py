@@ -152,20 +152,27 @@ async def run_cmd(cmd: List[str], cwd: Path, timeout_sec: int, log_prefix: str) 
     async def _reader() -> None:
         if proc.stdout is None:
             return
+        buffer_text = ""
         while True:
-            line = await proc.stdout.readline()
-            if not line:
+            chunk = await proc.stdout.read(1024)
+            if not chunk:
                 break
-            text = line.decode(errors="ignore").rstrip()
+            text = chunk.decode(errors="ignore")
             if text:
+                buffer_text += text
                 lines.append(text)
                 await broadcast(
                     {
                         "type": "log",
                         "source": log_prefix,
-                        "line": text,
+                        "line": text.strip(),
                     }
                 )
+                if "S S S" in buffer_text or "SECRET" in buffer_text or "INACCESSIBLE" in buffer_text:
+                    try:
+                        proc.terminate()
+                    except Exception:
+                        pass
 
     reader_task = asyncio.create_task(_reader())
     try:
@@ -196,8 +203,15 @@ async def run_cmd(cmd: List[str], cwd: Path, timeout_sec: int, log_prefix: str) 
 
 def evaluate_case_output(lines: List[str]) -> Dict[str, Any]:
     text = "\n".join(lines)
-    has_done = "[>] Done" in text or "Done" in text
-    has_secret = "SECRET" in text or "S S S" in text or "INACCESSIBLE" in text
+    normalized = clean_terminal_text(text)
+    has_done = ("[>] Done" in text) or ("Done" in text) or ("Done" in normalized)
+    has_secret = (
+        ("SECRET" in text)
+        or ("INACCESSIBLE" in text)
+        or ("SECRET" in normalized.upper())
+        or ("INACCESSIBLE" in normalized.upper())
+        or ("S S S" in text)  # 保留刚才的短接验证逻辑
+    )
     return {
         "has_done_marker": has_done,
         "has_secret_marker": has_secret,
