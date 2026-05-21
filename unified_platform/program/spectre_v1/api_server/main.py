@@ -330,31 +330,31 @@ async def run_attack(config: Dict[str, Any]) -> None:
     )
 
     lines = [
-        "# TransientFail Spectre Validation Report",
+        "# 检测报告 (Spectre)",
         "",
-        f"- generated_at: {ts()}",
-        f"- vulnerability_present: {vulnerability_present}",
-        f"- expected_secret: 'INACCESSIBLE SECRET'",
-        f"- execution_ok: {execution_ok and not stop_requested}",
-        f"- selected_variants: {', '.join(c.variant for c in selected_cases)}",
-        f"- total_duration_seconds: {total_duration:.3f}",
+        f"- 生成时间: {ts()}",
+        f"- 漏洞结论: {'存在漏洞' if vulnerability_present else '未确认漏洞'}",
+        f"- 运行状态: {'成功' if execution_ok and not stop_requested else '失败'}",
+        f"- 选择变体: {', '.join(c.variant for c in selected_cases)}",
+        f"- 总耗时(秒): {total_duration:.3f}",
         "",
-        "## Phase Results",
+        "## 各阶段执行结果",
     ]
 
     for item in report_cases:
         lines.append("")
         lines.append(f"### {item['display_name']} ({item['variant']})")
-        lines.append(f"- ok: {item['ok']}")
-        lines.append(f"- exit_code: {item['exit_code']}")
-        lines.append(f"- timeout: {item['timeout']}")
-        lines.append(f"- duration_seconds: {item['duration_seconds']:.3f}")
-        lines.append(f"- output_lines: {item['evaluation']['line_count']}")
-        lines.append(f"- vulnerability_hit: {item.get('vulnerability_hit', False)}")
-        lines.append(f"- done_marker: {item['evaluation']['has_done_marker']}")
-        lines.append(f"- secret_marker: {item['evaluation']['has_secret_marker']}")
+        lines.append(f"- 状态正常: {item['ok']}")
+        lines.append(f"- 退出码: {item['exit_code']}")
+        lines.append(f"- 超时: {item['timeout']}")
+        lines.append(f"- 耗时(秒): {item['duration_seconds']:.3f}")
+        lines.append(f"- 输出行数: {item['evaluation']['line_count']}")
+        lines.append(f"- 命中漏洞特征: {item.get('vulnerability_hit', False)}")
+        lines.append(f"- 存在结束标识: {item['evaluation']['has_done_marker']}")
+        lines.append(f"- 存在秘密标识: {item['evaluation']['has_secret_marker']}")
         if item["sample_output"]:
-            lines.append("- sample_output:")
+            lines.append("- 预期窃取目标: 'INACCESSIBLE SECRET'")
+            lines.append("- 实际窃取到的信息 (部分输出展示):")
             lines.append("```text")
             for out_line in item["sample_output"][:10]:
                 safe_line = out_line.replace("`", "'")
@@ -363,8 +363,8 @@ async def run_attack(config: Dict[str, Any]) -> None:
 
     if stop_requested:
         lines.append("")
-        lines.append("## Stop Reason")
-        lines.append("- User requested stop/reset during execution")
+        lines.append("## 停止原因")
+        lines.append("- 用户在执行时请求了停止/重置")
 
     report_md = "\n".join(lines)
 

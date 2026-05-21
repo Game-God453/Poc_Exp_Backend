@@ -477,16 +477,15 @@ async def run_attack(config: Dict[str, Any]) -> None:
     )
 
     lines = [
-        "# TransientFail Spectre Validation Report",
+        "# 检测报告 (Spectre)",
         "",
-        f"- generated_at: {ts()}",
-        f"- vulnerability_present: {vulnerability_present}",
-        f"- expected_secret: 'S'",
-        f"- execution_ok: {execution_ok and not stop_requested}",
-        f"- selected_variants: {', '.join(c.variant for c in selected_cases)}",
-        f"- total_duration_seconds: {total_duration:.3f}",
+        f"- 生成时间: {ts()}",
+        f"- 漏洞结论: {'存在漏洞' if vulnerability_present else '未确认漏洞'}",
+        f"- 运行状态: {'成功' if execution_ok and not stop_requested else '失败'}",
+        f"- 选择变体: {', '.join(c.variant for c in selected_cases)}",
+        f"- 总耗时(秒): {total_duration:.3f}",
         "",
-        "## Phase Results",
+        "## 各阶段执行结果",
     ]
 
     for item in report_cases:
@@ -514,8 +513,8 @@ async def run_attack(config: Dict[str, Any]) -> None:
 
     if stop_requested:
         lines.append("")
-        lines.append("## Stop Reason")
-        lines.append("- User requested stop/reset during execution")
+        lines.append("## 停止原因")
+        lines.append("- 用户在执行时请求了停止/重置")
 
     report_md = "\n".join(lines)
 

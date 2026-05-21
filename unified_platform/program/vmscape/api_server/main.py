@@ -88,7 +88,6 @@ async def _emit_report_and_complete(
         "# VMScape 检测报告",
         "",
         f"- 生成时间: {get_timestamp()}",
-        f"- 预期窃取目标(磁盘加密密钥): 'success! you have got the secret data! 123456789123456789123456789'",
         f"- 漏洞结论: {'存在漏洞' if success else '未确认漏洞'}",
         f"- 运行状态: {'成功' if execution_ok else '失败'}",
         f"- 总耗时(秒): {total_time:.3f}",
@@ -103,7 +102,11 @@ async def _emit_report_and_complete(
         report_lines.append("- 无可用阶段耗时")
 
     report_lines.append("")
-    report_lines.append("## 关键输出")
+    report_lines.append("## 实际窃取到的信息 (关键输出)")
+    report_lines.append("")
+    report_lines.append("- 预期窃取目标: 'success! you have got the secret data! 123456789123456789123456789'")
+    report_lines.append("")
+    report_lines.append("- 实际输出:")
     if leaked_secrets:
         for idx, secret in enumerate(leaked_secrets[-10:], start=1):
             report_lines.append(f"{idx}. {secret}")

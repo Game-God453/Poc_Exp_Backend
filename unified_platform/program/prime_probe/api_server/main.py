@@ -340,7 +340,6 @@ def build_report_markdown(
     lines.append("")
     lines.append(f"- 开始时间: {started_at}")
     lines.append(f"- 结束时间: {finished_at}")
-    lines.append(f"- expected_secret: 'AES KEY: 2b7e151628aed2a6abf7158809cf4f3c (Leaking High Nibbles: 2, 7, 1, 1, 2, a, d, a, a, f, 1, 8, 0, c, 4, 3)'")
     lines.append(f"- 检测项: {', '.join(p.profile_id for p in selected_profiles)}")
     lines.append("")
 
@@ -356,21 +355,25 @@ def build_report_markdown(
 
         parsed = item.get("parsed", {})
         if item["profile"] == "flush_reload":
-            lines.append("- 关键指标:")
+            lines.append("- 预期窃取目标: 不窃取具体数据，仅测量并标定 Cache 与 Memory 的时间延迟差距 (Threshold)")
+            lines.append("- 实际检测到的信息 (关键时间指标):")
             lines.append(f"  - memory_min: {parsed.get('memory_min')}")
             lines.append(f"  - cache_min: {parsed.get('cache_min')}")
             lines.append(f"  - memory_median: {parsed.get('memory_median')}")
             lines.append(f"  - cache_median: {parsed.get('cache_median')}")
         elif item["profile"] == "prime_probe":
+            lines.append("- 预期窃取目标: 'AES KEY: 2b7e151628aed2a6abf7158809cf4f3c (Leaking High Nibbles: 2, 7, 1, 1, 2, a, d, a, a, f, 1, 8, 0, c, 4, 3)'")
+            lines.append("- 实际窃取到的信息 (密钥猜测情况):")
             guesses = parsed.get("key_guesses", [])
-            lines.append(f"- 密钥猜测条目: {len(guesses)}")
+            lines.append(f"  - 密钥猜测条目: {len(guesses)}")
             if guesses:
                 preview = ", ".join(f"b{g['byte']}={g['guess']}" for g in guesses[:8])
-                lines.append(f"- 预览: {preview}")
+                lines.append(f"  - 预览: {preview}")
 
         sample = item.get("sample_output", [])
         if sample:
             lines.append("")
+            lines.append("- 原始终端片段:")
             lines.append("```text")
             lines.extend(sample[:20])
             lines.append("```")
