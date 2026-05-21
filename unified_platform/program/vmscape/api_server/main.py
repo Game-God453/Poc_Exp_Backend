@@ -88,6 +88,7 @@ async def _emit_report_and_complete(
         "# VMScape 检测报告",
         "",
         f"- 生成时间: {get_timestamp()}",
+        f"- 预期窃取目标(磁盘加密密钥): 'success! you have got the secret data! 123456789123456789123456789'",
         f"- 漏洞结论: {'存在漏洞' if success else '未确认漏洞'}",
         f"- 运行状态: {'成功' if execution_ok else '失败'}",
         f"- 总耗时(秒): {total_time:.3f}",

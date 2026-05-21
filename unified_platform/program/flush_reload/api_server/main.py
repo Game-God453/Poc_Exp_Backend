@@ -355,6 +355,7 @@ def build_report_markdown(
 
         parsed = item.get("parsed", {})
         if item["profile"] == "flush_reload":
+            lines.append("- 期望目标: 不窃取具体数据，仅测量并标定 Cache 与 Memory 的时间延迟差距 (Threshold)。")
             lines.append("- 关键指标:")
             lines.append(f"  - memory_min: {parsed.get('memory_min')}")
             lines.append(f"  - cache_min: {parsed.get('cache_min')}")

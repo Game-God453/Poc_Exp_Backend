@@ -340,6 +340,7 @@ def build_report_markdown(
     lines.append("")
     lines.append(f"- 开始时间: {started_at}")
     lines.append(f"- 结束时间: {finished_at}")
+    lines.append(f"- expected_secret: 'AES KEY: 2b7e151628aed2a6abf7158809cf4f3c (Leaking High Nibbles: 2, 7, 1, 1, 2, a, d, a, a, f, 1, 8, 0, c, 4, 3)'")
     lines.append(f"- 检测项: {', '.join(p.profile_id for p in selected_profiles)}")
     lines.append("")
 

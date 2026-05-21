@@ -336,6 +336,7 @@ async def run_attack(config: Dict[str, Any]) -> None:
         "",
         f"- generated_at: {ts()}",
         f"- vulnerability_present: {vulnerability_present}",
+        f"- expected_secret: 'INACCESSIBLE SECRET'",
         f"- execution_ok: {execution_ok and not stop_requested}",
         f"- selected_variants: {', '.join(c.variant for c in selected_cases)}",
         f"- total_duration_seconds: {total_duration:.3f}",
