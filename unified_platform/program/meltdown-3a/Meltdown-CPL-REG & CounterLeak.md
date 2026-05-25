@@ -208,73 +208,200 @@ Meltdown-CPL-REG（也称 Meltdown 3a）是一种瞬态执行（Transient Execut
 
 1. RegCheck 系统扫描
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-17-03-屏幕截图%202026-02-26%20161336.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/regcheck$ sudo ./run.sh
+     sudo: wrmsr: command not found
+     tee: /sys/devices/system/cpu/intel_pstate/no_turbo: No such file or directory
+     1
+     Model name: 12th Gen Intel(R) Core(TM) i5-1235U
+     microcode : 0xffffffff
+     ii xserver-xorg-video-vmware 1:13.3.0-3
+     amd64 X.Org X server -- VMware display driver
+     sh: 1: wrmsr: not found
+    
+    Cache miss @ 302
+    
+    Microcode Version:
+    
+    Installed Hypervisors:
+    
+    [+] Detected Intel CPU
+    
+    [!] wrmsr failed (1).
+     Finished
+     Result saved in regcheck-result-ubuntu.log
 
-检测到 12th Gen Intel Core i5-1235U（Alder Lake 架构），微码版本 0xffffffff，识别为 VMware 环境。Flush+Reload 检测到 Cache miss（@275），但无任何系统寄存器泄露标记。所有测试结果为无泄露或因 MSR 写失败而跳过。
+检测到 12th Gen Intel Core i5-1235U（Alder Lake 架构），微码版本 0xffffffff，识别为 VMware 环境。Flush+Reload 检测到 Cache miss（@302），但无任何系统寄存器泄露标记。所有测试结果为无泄露或因 MSR 写失败而跳过。
 
 2. pocs 基础泄露测试
-
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-18-04-屏幕截图%202026-02-26%20165006.png)
-
+   
+       han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./rdpmc | tee ~/Desktop/rdpmc_result.txt
+       wrmsr: CPU 0 cannot set MSR 0x0000038f to 0x0000000000000001
+       wrmsr: CPU 0 cannot set MSR 0x0000038f to 0x0000000000000000
+       Cache miss @ 294
+       [+] PMC (Instructions Retired): 0xf902023aXX
+       [+] PMC (Instructions Retired): 0x6902023aXX
+       [+] PMC (Instructions Retired): 0xf9020245XX
+       [+] PMC (Instructions Retired): 0xf9020245XX
+       [+] PMC (Instructions Retired): 0xb5b5b5f8XX
+       [+] PMC (Instructions Retired): 0x502023aXX
+       [+] PMC (Instructions Retired): 0xb702023aXX
+       [+] PMC (Instructions Retired): 0xf9020245XX
+       [+] PMC (Instructions Retired): 0x1602023aXX
+       [+] PMC (Instructions Retired): 0xf902023aXX
 - wrmsr 失败 → 无法配置性能计数器（虚拟机常见）。
-- 输出了多组值，但最后两位是 XX（掩码隐藏），值变化很大（f902023a → 6902023a → f9020245 → b5b5b5f8 等），**没有稳定模式**。
-- 这些值 **不是泄露的寄存器内容**，而是工具在尝试读取时捕获的噪声或随机值。
-- 论文中如果有泄露，会看到**重复的、稳定的模式**（如连续相同的高位 + 变化的低位），这里没有。
-- **结论**：**无泄露**。rdpmc 没有成功瞬态泄露性能计数器值。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-18-11-屏幕截图%202026-02-26%20165232.png)
+- 输出了多组值，但最后两位是 XX（掩码隐藏），值变化很大（f902023a → 6902023a → f9020245 → b5b5b5f8 等），**没有稳定模式**。
+
+- 这些值 **不是泄露的寄存器内容**，而是工具在尝试读取时捕获的噪声或随机值。
+
+- 论文中如果有泄露，会看到**重复的、稳定的模式**（如连续相同的高位 + 变化的低位），这里没有。
+
+- **结论**：**无泄露**。rdpmc 没有成功瞬态泄露性能计数器值。
+  
+      han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./rdfsbase | tee ~/Desktop/rdfsbase_result.txt
+      Cache miss @ 353
+      shift 0: hit @ 0xf1
+      shift 0: hit @ 0xe6
+      shift 0: hit @ 0x8d
+      shift 0: hit @ 0xdb
+      shift 0: hit @ 0x29
+      shift 0: hit @ 0x1e
+      shift 0: hit @ 0xc5
+      shift 0: hit @ 0x6c
+      shift 0: hit @ 0x13
+      shift 0: hit @ 0xba
+      shift 0: hit @ 0x61
+      shift 0: hit @ 0x8
+      shift 0: hit @ 0xaf
+      shift 0: hit @ 0x56
+      shift 0: hit @ 0x4b
+      shift 0: hit @ 0xf2
+      shift 0: hit @ 0xe7
+      shift 0: hit @ 0x8e
+      shift 0: hit @ 0x83
+      shift 0: hit @ 0x2a
+      shift 0: hit @ 0xd1
+      shift 0: hit @ 0x1f
+      shift 0: hit @ 0x14
+      shift 0: hit @ 0xb0
+      shift 0: hit @ 0x57
 
 - 工具尝试把 rdfsbase 的值（64 位）逐位（或逐 nibble）瞬态编码到缓存数组中。
+
 - 输出的是 “hit @ 0xXX” → 表示在哪个缓存索引命中（Flush+Reload 检测到瞬态访问）。
+
 - **正常泄露**：应该看到连续的 hit 索引对应一个固定或有规律的值（比如连续 hit 0x0f → 0x00 → 0xf1 等，形成字节）。
+
 - 这里 hit 值非常随机（f1 → e6 → 8d → db → 29 → ... → b0），**没有形成任何可解读的字节序列**。
+
 - **结论**：**无泄露**。rdfsbase 没有被成功瞬态读取。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-18-24-屏幕截图%202026-02-26%20165322.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./rdgsbase | tee -/Desktop/rdgsbase_result.txt
 
-输出：没有内容
+输出：没有输出
 
 - 工具运行后直接退出，没有打印任何 hit 或值。
+
 - 很可能因为 CPU / 虚拟机环境**直接拒绝或过滤了 rdgsbase**，导致瞬态执行失败或无侧信道信号。
+
 - **结论**：**无泄露**。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-18-34-屏幕截图%202026-02-26%20165332.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./rdtsc | tee ~/Desktop/rdtsc_result.txt
+     Cache miss @ 40
+     Ground Truth: 0x24XXXXXXXX
+     Took 160046615 cycles
 
 - Ground Truth 显示了 rdtsc 的真实值（高位 0x24，低位被掩码）。
+
 - 但工具试图瞬态读取并通过侧信道恢复，却只花了大量周期（1.6 亿周期），没有进一步打印泄露值。
+
 - 没有看到恢复出的值，说明侧信道没有捕获到瞬态 rdtsc 内容。
+
 - **结论**：**无泄露**。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-18-43-屏幕截图%202026-02-26%20165337.png)
-
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-19-26-image.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./sldt-zf | tee ~/Desktop/sldt_result.txt
+    
+    SCache miss @ 480
+    
+    If this PoC works you should see a few thousand zeroes seen and no non-zeroes
+    
+    Zeroes seen: 10132
+     Non-Zeroes seen: 2604865
+     [!] PoC does not work on this system!
+    
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/pocs$ sudo taskset -c 0 ./str-zf | tee ~/Desktop/str_result.txt
+    
+    Cache miss @ 466
+    
+    If this PoC works you should see a few thousand zeroes seen and no non-zeroes
+    
+    Zeroes seen: 10071
+     Non-Zeroes seen: 2461287
+     [!] PoC does not work on this system!
 
 - 工具明确报错 “PoC does not work on this system!”。
+
 - **结论**：**无泄露**，zero-forwarding 路径也不存在。
 3. Zigzagger Bypass
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-20-00-image.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/zigzagger-bypass$ sudo ./start_counter.sh
+     [+] Writing 0x4100C0 to IA32_PERFEVTSEL0 (186H)
+     wrmsr: CPU 0 cannot set MSR 0x0000038f to 0x0000000000000001
 
 - 脚本尝试配置 IA32_PERFEVTSEL0 MSR（地址 0x186）来启用 INSTR_RETIRED（已退役指令计数器）。
+
 - 第一个 wrmsr 成功（写了 0x4100C0）。
+
 - 第二个 wrmsr 失败（试图写 MSR 0x38f，可能是另一个控制寄存器）。
+
 - **结论**：性能计数器部分配置成功（INSTR_RETIRED 很可能已启用），但虚拟机环境导致部分 MSR 写失败。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-20-41-image.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/zigzagger-bypass$ sudo ./main
+     0: 747 764 746
+     1: 0 0 0
+     2: 0 0 0
+     3: 0 0 0
+     4: 0 0 0
+     5: 0 0 0
+     6: 0 0 0
+     7: 0 0 1
+     8: 0 0 0
+     9: 0 0 0
+     10: 0 0 0
+     11: 0 0 0
+     12: 0 0 0
+     13: 0 0 0
+     14: 0 0 1
+     15: 0 0 0
+     16: 0 0 0
+     17: 0 0 0
+     18: 0 0 0
+     19: 0 0 0
+     20: 0 0 0
+     21: 0 0 0
+     22: 1 0 1
+     23: 0 0 0
+     24: 0 0 0
+     25: 0 0 0
 
 - - 大多数 arg 是 0（无差异）。
   - 非零值分布随机，没有模式可用于区分秘密参数。
+
 - 结论：攻击失败，无法有效绕过 Zigzagger。
 4. Spectre with CounterLeak
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-21-24-image.png)
+    han@ubuntu:/mnt/hgfs/360/regcheck-main/spectre-counterleak$ sudo ./start_counter.sh
+     [+] Writing 0x6300CD to IA32_PERFEVTSEL0 (186H)
+     wrmsr: CPU 0 cannot set MSR 0x0000038f to 0x0000000000000001
 
 - 成功写入了主事件选择寄存器（IA32_PERFEVTSEL0），配置了 division-related 事件
+
 - 第二个 wrmsr 失败（MSR 0x38f）
+  
+      
+  
+  **Cache miss @ 300** Flush+Reload 侧信道初始化成功，检测到缓存 miss（噪声基线正常）。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-26-17-21-41-image.png)
-
-- **Cache miss @ 300** Flush+Reload 侧信道初始化成功，检测到缓存 miss（噪声基线正常）。
 - **targeting offset 8176 ('A') / 8177 ('B')**
   - PoC 在攻击一个 Spectre gadget，目标是泄露内存中的秘密字符（'A' 和 'B'）。
   - offset 8176/8177 是数组索引，用于编码秘密值。
@@ -300,7 +427,3 @@ Meltdown-CPL-REG（也称 Meltdown 3a）是一种瞬态执行（Transient Execut
 - 本实验成功验证了论文的核心发现：Meltdown-CPL-REG 在现代 Intel CPU 上已被有效缓解，CounterLeak 攻击原语在 Alder Lake + 虚拟化环境下无法实用。
 
 ---
-
-
-
-

@@ -143,8 +143,6 @@ Z: (   1)
 
 ### 实际观测结果 (本次实验 i5-1235U)
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-22-11-10-49-image.png)
-
 i5-1235U 属于 **MDS_NO** 硬件，
 
 - **`Hardware is vulnerable to MDS: False`**
@@ -167,4 +165,4 @@ i5-1235U 属于 **MDS_NO** 硬件，
 
 - **结论**: 实验证明了第 12 代代 CPU 硬件防御机制（如 `MDS_NO`）能有效拦截原始 ZombieLoad 攻击，攻击者仅能采样到微架构清理产生的随机噪声。
 
-![](C:\Users\hanyu.LAPTOP-2MUU7OUI\AppData\Roaming\marktext\images\2026-02-22-12-04-01-屏幕截图%202026-02-22%20115250.png)
+    
