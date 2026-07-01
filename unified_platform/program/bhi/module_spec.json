@@ -1,0 +1,10 @@
+{
+  "module": "bhi",
+  "platforms": ["linux"],
+  "estimated_runtime_seconds": {"min": 30, "max": 90},
+  "phase_count": 4,
+  "event_stream": {
+    "path": "/attack",
+    "protocol": "websocket"
+  }
+}
